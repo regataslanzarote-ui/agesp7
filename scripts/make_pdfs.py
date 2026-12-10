@@ -16,7 +16,7 @@ OUT = ROOT / "dist" / "descargas"; OUT.mkdir(parents=True, exist_ok=True)
 R = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 NAVY, RED, GREY, INK = HexColor("#10284a"), HexColor("#d52d40"), HexColor("#f1f3f6"), HexColor("#18212f")
 W, H = A4
-SP = [("ASailor", None, "https://www.facebook.com/asailor.word"),
+SP = [("ASailor", "asailor-logo.png", "https://www.facebook.com/asailor.word"),
       ("Cabildo de Lanzarote", "cabildo.jpg", "https://www.cabildodelanzarote.com/"),
       ("Ayuntamiento de Teguise", "teguise-logo.png", "https://teguise.es/"),
       ("CACT Lanzarote", "cact-logo.png", "https://cactlanzarote.com/"),

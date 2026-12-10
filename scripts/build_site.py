@@ -19,7 +19,7 @@ IG = "https://www.instagram.com/ag_esp7/"
 FB_A = "https://www.facebook.com/andrea.stingagonzalez"
 FB_G = "https://www.facebook.com/gabriel.gallego.391"
 SPONSORS = [
-    ("ASailor", "https://www.facebook.com/asailor.word", None, ""),
+    ("ASailor", "https://www.facebook.com/asailor.word", "/assets/asailor-logo.png", "key-white"),
     ("Cabildo de Lanzarote", "https://www.cabildodelanzarote.com/", "/assets/cabildo.jpg", "key-white"),
     ("Ayuntamiento de Teguise", "https://teguise.es/", "/assets/teguise-logo.png", ""),
     ("CACT Lanzarote", "https://cactlanzarote.com/", "/assets/cact-logo.svg", ""),
@@ -154,6 +154,7 @@ GALLERY = [
     ("snipe", "/assets/snipe-preparacion-2024.jpg", {"es": "Preparativos del Mundial juvenil de Snipe 2024", "en": "Preparing for the 2024 Snipe Junior Worlds"}, {"es": "Preparación del Mundial juvenil de Snipe (Miami, 2024)", "en": "Preparing for the Snipe Junior Worlds (Miami, 2024)"}, "RCNA"),
     ("otras", "/assets/andrea-optimist-podium.jpg", {"es": "Andrea Stinga en el podio de Optimist", "en": "Andrea Stinga on the Optimist podium"}, {"es": "Campeonato insular de Fuerteventura de Optimist, 2018", "en": "Fuerteventura Island Optimist Championship, 2018"}, "La Voz de Lanzarote"),
     ("otras", "/assets/andrea-optimist.jpg", {"es": "Andrea Stinga y el Náutico de Arrecife, vencedores del X Trofeo ACCN", "en": "Andrea Stinga and Náutico de Arrecife, winners of the 10th ACCN Trophy"}, {"es": "X Trofeo Asociación Canaria de Clubes Náuticos, Optimist, 2017", "en": "10th Canarian Yacht Clubs Association Trophy, Optimist, 2017"}, "La Voz de Lanzarote"),
+    ("otras", "/assets/gabriel-matchrace-2025.jpg", {"es": "Tripulación de Gabriel Gallego en el Campeonato de España de Match Race 2025", "en": "Gabriel Gallego's crew at the 2025 Spanish Match Race Championship"}, {"es": "Match Race · Campeonato de España 2025, Calpe (Gabriel con su tripulación)", "en": "Match Race · Spanish Championship 2025, Calpe (Gabriel with his crew)"}, "RCN Calpe / Cadena SER"),
     ("otras", "/assets/vela-latina.webp", {"es": "El Romerito, campeón de Canarias de barquillos de vela latina", "en": "El Romerito, Canary Islands lateen-sail champion"}, {"es": "Vela latina, barquillos de 5 m · Campeonato de Canarias 2025 (Gabriel con la tripulación de David Martín)", "en": "Lateen sail, 5 m boats · Canary Islands Championship 2025 (Gabriel with David Martín's crew)"}, "RTVC"),
 ]
 
