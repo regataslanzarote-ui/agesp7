@@ -1,0 +1,94 @@
+(function(){
+  'use strict';
+  var doc=document.documentElement, EN=doc.lang==='en';
+  var T=EN?{dark:'Dark mode',light:'Light mode',menu:'Menu',results:function(n){return n+(n===1?' result':' results')},img:function(i,n){return 'Image '+i+' of '+n},copied:'Message copied. Paste it in the Instagram direct message to @ag_esp7.',copyFail:'Could not copy automatically: select the text and copy it.',fill:'Please fill in the brand and the idea.'}
+         :{dark:'Modo oscuro',light:'Modo claro',menu:'Menú',results:function(n){return n+(n===1?' resultado':' resultados')},img:function(i,n){return 'Imagen '+i+' de '+n},copied:'Mensaje copiado. Pégalo en el mensaje directo de Instagram a @ag_esp7.',copyFail:'No se pudo copiar automáticamente: selecciona el texto y cópialo.',fill:'Indica la marca y la idea, por favor.'};
+
+  /* Tema */
+  var themeBtn=document.getElementById('theme-toggle');
+  function paintTheme(){ if(!themeBtn)return; var d=doc.getAttribute('data-theme')==='dark'; themeBtn.setAttribute('aria-pressed',d); themeBtn.setAttribute('aria-label',d?T.light:T.dark); themeBtn.title=d?T.light:T.dark; }
+  if(themeBtn){ paintTheme(); themeBtn.addEventListener('click',function(){ var n=doc.getAttribute('data-theme')==='dark'?'light':'dark'; doc.setAttribute('data-theme',n); try{localStorage.setItem('ag-esp7-theme',n)}catch(e){} paintTheme(); }); }
+
+  /* Cabecera compacta */
+  var header=document.querySelector('.site-header'), isHome=document.body.classList.contains('home');
+  function onScroll(){ var y=window.scrollY||0; header.classList.toggle('compact',y>40); if(isHome)header.classList.toggle('solid',y>window.innerHeight*0.5); }
+  if(header){ onScroll(); window.addEventListener('scroll',onScroll,{passive:true}); }
+
+  /* Menú desplegable */
+  var menuBtn=document.getElementById('menu-toggle'), nav=document.getElementById('site-nav');
+  if(menuBtn&&nav){
+    menuBtn.addEventListener('click',function(){ var o=nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded',o); if(o&&isHome)header.classList.add('solid'); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&nav.classList.contains('open')){nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.focus();} });
+    document.addEventListener('click',function(e){ if(nav.classList.contains('open')&&!nav.contains(e.target)&&!menuBtn.contains(e.target)){nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');} });
+  }
+
+  /* Redirecciones de anclas antiguas de Inicio */
+  if(isHome&&location.hash){
+    var base=EN?'/en/':'/';
+    var map={'#equipo':'equipo/','#tripulacion':'equipo/','#trayectoria':'trayectoria/','#regatas':'regatas/','#palmares':'palmares/','#resultados':'palmares/','#actualidad':'actualidad/','#noticias':'actualidad/','#galeria':'galeria/','#patrocinio':'patrocinio/','#presentacion':'presentacion/','#historia-andrea':'palmares/#historia-andrea','#historia-gabriel':'palmares/#historia-gabriel'};
+    if(map[location.hash]){ location.replace(base+map[location.hash]); }
+  }
+
+  /* Palmarés: filtros Andrea / Gabriel / Juntos */
+  var tabs=[].slice.call(document.querySelectorAll('[data-pfilter]'));
+  if(tabs.length){
+    var cards=[].slice.call(document.querySelectorAll('.results .result')), counter=document.getElementById('results-count');
+    function show(who,focus){
+      tabs.forEach(function(t){ var on=t.getAttribute('data-pfilter')===who; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; if(on&&focus)t.focus(); });
+      var n=0; cards.forEach(function(c){ var ok=c.getAttribute('data-who')===who; c.hidden=!ok; if(ok)n++; });
+      if(counter)counter.textContent=T.results(n);
+    }
+    tabs.forEach(function(t,i){
+      t.addEventListener('click',function(){ show(t.getAttribute('data-pfilter')); });
+      t.addEventListener('keydown',function(e){ var k=e.key, j=null; if(k==='ArrowRight')j=(i+1)%tabs.length; else if(k==='ArrowLeft')j=(i-1+tabs.length)%tabs.length; else if(k==='Home')j=0; else if(k==='End')j=tabs.length-1; if(j!==null){e.preventDefault();show(tabs[j].getAttribute('data-pfilter'),true);} });
+    });
+    var h=location.hash, start='juntos';
+    if(h==='#historia-andrea')start='andrea'; else if(h==='#historia-gabriel')start='gabriel';
+    show(start);
+    window.addEventListener('hashchange',function(){ if(location.hash==='#historia-andrea')show('andrea'); else if(location.hash==='#historia-gabriel')show('gabriel'); else if(location.hash==='#historias'||location.hash==='#palmares')show('juntos'); });
+  }
+
+  /* Galería: filtros + visor */
+  var gbtns=[].slice.call(document.querySelectorAll('[data-gfilter]'));
+  var figs=[].slice.call(document.querySelectorAll('.gallery figure'));
+  if(figs.length){
+    var gcount=document.getElementById('gallery-count');
+    function gshow(cat){
+      gbtns.forEach(function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-gfilter')===cat); });
+      var n=0; figs.forEach(function(f){ var ok=cat==='all'||f.getAttribute('data-cat')===cat; f.hidden=!ok; if(ok)n++; });
+      if(gcount)gcount.textContent=(EN?n+(n===1?' image':' images'):n+(n===1?' imagen':' imágenes'));
+    }
+    gbtns.forEach(function(b){ b.addEventListener('click',function(){ gshow(b.getAttribute('data-gfilter')); }); });
+    gshow('all');
+    var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img'), lbCap=lb.querySelector('.cap'), lbCount=lb.querySelector('.lb-count'), list=[], idx=0, opener=null;
+    function render(){ var f=list[idx], im=f.querySelector('img'); lbImg.src=im.getAttribute('data-full')||im.src; lbImg.alt=im.alt; lbCap.innerHTML=f.querySelector('figcaption').innerHTML; lbCount.textContent=T.img(idx+1,list.length); }
+    function open(f){ list=figs.filter(function(x){return !x.hidden}); idx=list.indexOf(f); opener=f.querySelector('button'); lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); render(); lb.querySelector('.lb-close').focus(); document.body.style.overflow='hidden'; }
+    function close(){ lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); document.body.style.overflow=''; if(opener)opener.focus(); }
+    function step(d){ idx=(idx+d+list.length)%list.length; render(); }
+    figs.forEach(function(f){ f.querySelector('button').addEventListener('click',function(){ open(f); }); });
+    lb.querySelector('.lb-close').addEventListener('click',close);
+    lb.querySelector('.lb-prev').addEventListener('click',function(){step(-1)});
+    lb.querySelector('.lb-next').addEventListener('click',function(){step(1)});
+    lb.addEventListener('click',function(e){ if(e.target===lb)close(); });
+    document.addEventListener('keydown',function(e){ if(!lb.classList.contains('open'))return; if(e.key==='Escape')close(); else if(e.key==='ArrowRight')step(1); else if(e.key==='ArrowLeft')step(-1); else if(e.key==='Tab'){ var fo=[].slice.call(lb.querySelectorAll('button')); var a=fo.indexOf(document.activeElement); e.preventDefault(); fo[(a+(e.shiftKey?-1:1)+fo.length)%fo.length].focus(); } });
+  }
+
+  /* Formulario de patrocinio (local → Instagram) */
+  var form=document.getElementById('sponsor-form');
+  if(form){
+    var out=document.getElementById('sponsor-msg'), st=document.getElementById('sponsor-status'), copyBtn=document.getElementById('sponsor-copy'), ig=document.getElementById('sponsor-ig');
+    function build(){
+      var b=form.brand.value.trim(), m=form.mode.options[form.mode.selectedIndex].text, i=form.idea.value.trim();
+      if(!b||!i){ st.textContent=T.fill; return null; }
+      st.textContent='';
+      return EN?('Hello AG ESP7! 👋\nBrand/company: '+b+'\nType of support: '+m+'\nIdea: '+i+'\n\nWe would like to talk about supporting Andrea Stinga and Gabriel Gallego. ⛵')
+               :('¡Hola, AG ESP7! 👋\nMarca/empresa: '+b+'\nModalidad: '+m+'\nIdea: '+i+'\n\nNos gustaría hablar sobre cómo apoyar a Andrea Stinga y Gabriel Gallego. ⛵');
+    }
+    form.addEventListener('submit',function(e){ e.preventDefault(); var t=build(); if(!t)return; out.textContent=t; out.hidden=false; copyBtn.hidden=false; ig.hidden=false; copyBtn.focus(); });
+    copyBtn.addEventListener('click',function(){
+      var t=out.textContent;
+      function ok(){ st.textContent=T.copied; } function ko(){ st.textContent=T.copyFail; var r=document.createRange(); r.selectNodeContents(out); var s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,ko); } else ko();
+    });
+  }
+})();

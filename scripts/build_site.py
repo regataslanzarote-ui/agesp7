@@ -1,0 +1,421 @@
+#!/usr/bin/env python3
+"""Genera las 18 páginas (ES + EN) de agesp7.es en dist/.
+Reconstrucción de 12/2026 tras la pérdida del alojamiento original.
+Los datos deportivos están en data/results.json (única fuente)."""
+import json, html, os, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+V = "20261210"
+RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
+e = html.escape
+
+PAGES = ["", "equipo/", "trayectoria/", "regatas/", "palmares/", "actualidad/", "galeria/", "patrocinio/", "presentacion/"]
+NAV = {
+    "es": ["Inicio", "El equipo", "Trayectoria", "Regatas", "Palmarés", "Actualidad", "Galería", "Patrocinio", "Presentación"],
+    "en": ["Home", "The team", "Track record", "Regattas", "Results", "News", "Gallery", "Sponsorship", "Presentation"],
+}
+IG = "https://www.instagram.com/ag_esp7/"
+FB_A = "https://www.facebook.com/andrea.stingagonzalez"
+FB_G = "https://www.facebook.com/gabriel.gallego.391"
+SPONSORS = [
+    ("ASailor", "https://www.facebook.com/asailor.word", None, ""),
+    ("Cabildo de Lanzarote", "https://www.cabildodelanzarote.com/", "/assets/cabildo.jpg", "key-white"),
+    ("Ayuntamiento de Teguise", "https://teguise.es/", "/assets/teguise-logo.png", ""),
+    ("CACT Lanzarote", "https://cactlanzarote.com/", "/assets/cact-logo.svg", ""),
+    ("Real Club Náutico de Arrecife", "https://rcna.es/", "/assets/rcna-logo.png", ""),
+]
+PDF_CARD = {"es": "/descargas/tarjeta-presentacion-ag-esp7.pdf", "en": "/descargas/presentation-card-ag-esp7-en.pdf"}
+PDF_DOSSIER = "/descargas/dossier-patrocinio-ag-esp7.pdf?v=" + V
+
+ICONS = {
+    "sail": '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v16M12 3l7 13h-7M11 5L5 16h6M3 19h18l-2 3H5z"/></svg>',
+    "home": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>',
+    "flag": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 22V3M5 4h12l-2 4 2 4H5"/></svg>',
+    "trophy": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg>',
+    "hand": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 11l4-4 3 3 5-5M3 13l5 5 3-1 5 4 5-5-4-4"/></svg>',
+    "moon": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg>',
+    "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+}
+
+def L(lang, es, en):
+    return es if lang == "es" else en
+
+def url(lang, page):
+    return ("/en/" if lang == "en" else "/") + page
+
+def logo_html(name, img, key, h=64):
+    if not img:
+        return f'<span class="logo-fallback" aria-hidden="true">{e(name)}</span>'
+    return f'<img class="logo {key}" src="{img}" alt="{e(name)}" height="{h}" loading="lazy">'
+
+SVG_FILTERS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
+    '<filter id="logo-white-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -1.2 -1.2 -1.2 0 3.4"/></filter>'
+    '<filter id="logo-black-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.2 1.2 1.2 0 -0.2"/></filter>'
+    '</defs></svg>')
+
+def page(lang, slug, title, desc, body, home=False):
+    i = PAGES.index(slug)
+    other = "en" if lang == "es" else "es"
+    nav = "".join(
+        f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == slug else ""}>{e(n)}</a>'
+        for p, n in zip(PAGES, NAV[lang]))
+    bar_items = [("", "home", NAV[lang][0]), ("regatas/", "flag", NAV[lang][3]), ("palmares/", "trophy", NAV[lang][4]), ("patrocinio/", "hand", NAV[lang][7])]
+    bar = "".join(f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == slug else ""}>{ICONS[ic]}<span>{e(n)}</span></a>' for p, ic, n in bar_items)
+    switch = (f'<a class="lang" href="{url(other, slug)}" hreflang="{other}" lang="{other}" '
+              f'aria-label="{L(lang, "Read in English", "Leer en español")}">{L(lang, "🇬🇧 EN", "🇪🇸 ES")}</a>')
+    full_title = f"{title} · AG ESP7" if slug else "AG ESP7 · 470 Sailing Team · Lanzarote"
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(full_title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="#10284a">
+<link rel="canonical" href="https://agesp7.es{url(lang, slug)}">
+<link rel="alternate" hreflang="es" href="https://agesp7.es{url('es', slug)}">
+<link rel="alternate" hreflang="en" href="https://agesp7.es{url('en', slug)}">
+<link rel="alternate" hreflang="x-default" href="https://agesp7.es{url('es', slug)}">
+<meta property="og:title" content="{e(full_title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="https://agesp7.es/assets/sailing.jpg">
+<meta property="og:locale" content="{L(lang, 'es_ES', 'en_GB')}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/theme.js?v={V}"></script>
+<link rel="stylesheet" href="/style.css?v={V}">
+</head>
+<body class="{'home' if home else 'page'}">
+{SVG_FILTERS}
+<a class="skip" href="#main">{L(lang, 'Saltar al contenido', 'Skip to content')}</a>
+<header class="site-header">
+ <div class="wrap">
+  <a class="brand" href="{url(lang, '')}" aria-label="AG ESP7 · {L(lang, 'Inicio', 'Home')}"><span class="brand-mark">{ICONS['sail']}</span><span><strong>AG ESP7</strong><small>470 SAILING TEAM · LANZAROTE</small></span></a>
+  <nav class="nav" id="site-nav" aria-label="{L(lang, 'Principal', 'Main')}">{nav}</nav>
+  <div class="tools">{switch}<button class="icon-btn" id="theme-toggle" type="button">{ICONS['moon']}</button><button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{L(lang, 'Menú', 'Menu')}">{ICONS['menu']}</button></div>
+ </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div><strong>AG ESP7 · 470 SAILING TEAM · LANZAROTE</strong><br>Andrea Stinga · Gabriel Gallego<br>{L(lang, 'Club de referencia', 'Home club')}: <a href="https://rcna.es/">Real Club Náutico de Arrecife</a></div>
+  <div><strong>{L(lang, 'Síguenos', 'Follow us')}</strong><br><a href="{IG}">Instagram @ag_esp7</a><br><a href="{FB_A}">Facebook Andrea</a> · <a href="{FB_G}">Facebook Gabriel</a></div>
+  <div><strong>{L(lang, 'Colabora', 'Support us')}</strong><br><a href="{url(lang, 'patrocinio/')}">{L(lang, 'Propuestas de patrocinio', 'Sponsorship proposals')}</a><br><a href="{url(lang, 'presentacion/')}">{L(lang, 'Presentación y dossier', 'Presentation and dossier')}</a></div>
+  <p class="copy">© 2026 AG ESP7. {L(lang, 'Fotografías y logotipos pertenecen a sus autores y titulares; créditos indicados en cada imagen.', 'Photos and logos belong to their authors and owners; credits shown with each image.')}</p>
+ </div>
+</footer>
+<nav class="mobile-bar" aria-label="{L(lang, 'Accesos rápidos', 'Quick links')}">{bar}</nav>
+<script src="/app.js?v={V}" defer></script>
+</body>
+</html>
+"""
+
+def page_hero(lang, eyebrow, h1, p, img="/assets/sailing-action.jpg"):
+    return f'<section class="page-hero" style="background-image:url(\'{img}\')"><div class="wrap"><span class="eyebrow">{e(eyebrow)}</span><h1>{e(h1)}</h1><p>{p}</p></div></section>'
+
+def sponsor_strip(lang, cards=False):
+    items = []
+    for name, href, img, key in SPONSORS:
+        if cards:
+            items.append(f'<div class="card">{logo_html(name, img, key)}<strong>{e(name)}</strong><a href="{href}" rel="noopener">{L(lang, "Visitar", "Visit")} ↗</a></div>')
+        else:
+            items.append(f'<a href="{href}" rel="noopener" title="{e(name)}">{logo_html(name, img, key)}<span>{e(name)}</span></a>')
+    return f'<div class="{"sponsor-cards" if cards else "sponsor-strip"}">{"".join(items)}</div>'
+
+# ---------------- Palmarés ----------------
+MEDAL = {1: "gold", 2: "silver", 3: "bronze"}
+
+def result_card(lang, r):
+    pos = r["place"]
+    cls = MEDAL.get(pos, "other")
+    tags = [r["class"], str(r["year"]) if r["year"] else L(lang, "Sin año documentado", "Year not documented")]
+    tag_html = "".join(f'<span class="tag{" undated" if (t == tags[1] and not r["year"]) else ""}">{e(t)}</span>' for t in tags)
+    cat = r["category"][lang]
+    note = f'<p class="small muted">{e(r["note"][lang])}</p>' if r.get("note") else ""
+    src = f'<a href="{e(r["source_url"])}" rel="noopener">{e(r["source_name"])}</a>'
+    return (f'<article class="card result" data-who="{r["who"]}"><div class="place {cls}" aria-label="{L(lang, "Puesto", "Place")} {pos}">{pos}.º</div>'
+            f'<div><h3>{e(r["title"][lang])}</h3><div class="tags">{tag_html}</div><p class="small"><strong>{e(cat)}</strong></p>{note}'
+            f'<p class="src">{L(lang, "Fuente", "Source")}: {src}</p></div></article>')
+
+def sorted_results():
+    dated = sorted([r for r in RESULTS if r["year"]], key=lambda r: (-r["year"], r.get("order", 0)))
+    undated = [r for r in RESULTS if not r["year"]]
+    return dated + undated
+
+# ---------------- Galería ----------------
+GALLERY = [
+    ("470", "/assets/sailing.jpg", {"es": "Andrea Stinga y Gabriel Gallego navegando en 470 Mixto", "en": "Andrea Stinga and Gabriel Gallego sailing a Mixed 470"}, {"es": "Campeonato de España 470 Mixto 2026, Vilagarcía de Arousa", "en": "Spanish Mixed 470 Championship 2026, Vilagarcía de Arousa"}, "Clara Giraldo / RCNA"),
+    ("470", "/assets/sailing-action.jpg", {"es": "La tripulación AG ESP7 en plena navegación en 470", "en": "The AG ESP7 crew sailing the 470"}, {"es": "Campeonato de España 470 Mixto 2026", "en": "Spanish Mixed 470 Championship 2026"}, "Clara Giraldo / RCNA"),
+    ("470", "/assets/team.jpg", {"es": "El 470 de AG ESP7 en la ría de Arousa", "en": "The AG ESP7 470 in the Arousa estuary"}, {"es": "Campeonato de España 470 Mixto 2026", "en": "Spanish Mixed 470 Championship 2026"}, "Clara Giraldo / RCNA"),
+    ("470", "/assets/podium.jpg", {"es": "Podio sub-24 del Campeonato de España de 470 Mixto", "en": "U24 podium at the Spanish Mixed 470 Championship"}, {"es": "Subcampeones de España sub-24, 2026", "en": "Spanish U24 runners-up, 2026"}, "Clara Giraldo / RCNA"),
+    ("420", "/assets/equipo-420-mixto-2022.jpg", {"es": "Tripulaciones campeonas de Canarias de 420 en 2022", "en": "Canary Islands 420 champion crews, 2022"}, {"es": "Campeonato de Canarias de 420, 2022", "en": "Canary Islands 420 Championship, 2022"}, "Crónicas de Lanzarote"),
+    ("snipe", "/assets/snipe-preparacion-2024.jpg", {"es": "Preparativos del Mundial juvenil de Snipe 2024", "en": "Preparing for the 2024 Snipe Junior Worlds"}, {"es": "Preparación del Mundial juvenil de Snipe (Miami, 2024)", "en": "Preparing for the Snipe Junior Worlds (Miami, 2024)"}, "RCNA"),
+    ("otras", "/assets/andrea-optimist-podium.jpg", {"es": "Andrea Stinga en el podio de Optimist", "en": "Andrea Stinga on the Optimist podium"}, {"es": "Campeonato insular de Fuerteventura de Optimist, 2018", "en": "Fuerteventura Island Optimist Championship, 2018"}, "La Voz de Lanzarote"),
+    ("otras", "/assets/andrea-optimist.jpg", {"es": "Andrea Stinga y el Náutico de Arrecife, vencedores del X Trofeo ACCN", "en": "Andrea Stinga and Náutico de Arrecife, winners of the 10th ACCN Trophy"}, {"es": "X Trofeo Asociación Canaria de Clubes Náuticos, Optimist, 2017", "en": "10th Canarian Yacht Clubs Association Trophy, Optimist, 2017"}, "La Voz de Lanzarote"),
+    ("otras", "/assets/vela-latina.webp", {"es": "El Romerito, campeón de Canarias de barquillos de vela latina", "en": "El Romerito, Canary Islands lateen-sail champion"}, {"es": "Vela latina, barquillos de 5 m · Campeonato de Canarias 2025 (Gabriel con la tripulación de David Martín)", "en": "Lateen sail, 5 m boats · Canary Islands Championship 2025 (Gabriel with David Martín's crew)"}, "RTVC"),
+]
+
+def build(lang):
+    out = {}
+    # ---------- INICIO ----------
+    r470 = next(r for r in RESULTS if r["id"] == "ce-470-2026")
+    out[""] = page(lang, "", L(lang, "Inicio", "Home"),
+        L(lang, "Andrea Stinga y Gabriel Gallego, tripulación de 470 Mixto de Lanzarote. Subcampeones de España sub-24 en 2026.",
+                "Andrea Stinga and Gabriel Gallego, a Mixed 470 crew from Lanzarote. Spanish U24 runners-up in 2026."),
+        f"""
+<section class="hero" style="background-image:url('/assets/sailing.jpg')">
+ <div class="wrap">
+  <div>
+   <span class="eyebrow">AG ESP7 · 470 SAILING TEAM · LANZAROTE</span>
+   <h1>{L(lang, '<span>Una isla.</span><span>Un equipo.</span><span>Todo por navegar.</span>', '<span>One island.</span><span>One team.</span><span>So much ahead.</span>')}</h1>
+   <p>{L(lang, 'Andrea Stinga y Gabriel Gallego. Desde Lanzarote, con el siguiente reto en la proa.', 'Andrea Stinga and Gabriel Gallego. From Lanzarote, with the next challenge on the bow.')}</p>
+   <div class="btn-row"><a class="btn" href="{url(lang, 'equipo/')}">{L(lang, 'Conoce a la tripulación', 'Meet the crew')}</a><a class="btn ghost" href="{url(lang, 'patrocinio/')}">{L(lang, 'Súmate como patrocinador', 'Become a sponsor')}</a></div>
+  </div>
+  <aside class="result-card" aria-label="{L(lang, 'Resultado destacado', 'Featured result')}">
+   <div class="big">2.º</div>
+   <p><strong>{L(lang, 'España sub-24 · 470 Mixto', 'Spain U24 · Mixed 470')}</strong></p>
+   <p>{L(lang, '4.º absoluto · Vilagarcía de Arousa, 2026', '4th overall · Vilagarcía de Arousa, 2026')}</p>
+   <p><a href="{url(lang, 'palmares/')}">{L(lang, 'Ver palmarés', 'See results')} →</a></p>
+  </aside>
+ </div>
+ <span class="photo-credit">{L(lang, 'Foto', 'Photo')}: Clara Giraldo / RCNA</span>
+</section>
+<section class="block"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Nos apoyan', 'Our supporters')}</span><h2>{L(lang, 'Gracias por navegar con nosotros', 'Thank you for sailing with us')}</h2></div></div>
+ {sponsor_strip(lang)}
+</div></section>
+<section class="block alt"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'La tripulación', 'The crew')}</span><h2>Andrea &amp; Gabriel</h2></div><a class="btn navy" href="{url(lang, 'equipo/')}">{L(lang, 'Ver el equipo', 'See the team')}</a></div>
+ <div class="grid-2">
+  <div class="card"><span class="role">{L(lang, 'Patrona', 'Helm')}</span><h3>Andrea Stinga</h3><p>{L(lang, 'Rumbo, táctica y decisiones al timón. De Optimist al 470, con resultados documentados desde 2016.', 'Course, tactics and decisions on the helm. From Optimist to 470, with documented results since 2016.')}</p></div>
+  <div class="card"><span class="role">{L(lang, 'Tripulante', 'Crew')}</span><h3>Gabriel Gallego</h3><p>{L(lang, 'Equilibrio, maniobra y coordinación. Vela doble con Andrea y experiencia en Match Race, vela latina y cruceros.', 'Balance, manoeuvres and coordination. Double-handed with Andrea, plus Match Race, lateen-sail and keelboat experience.')}</p></div>
+ </div>
+</div></section>
+<section class="block"><div class="wrap">
+ <div class="grid">
+  <a class="tile" href="{url(lang, 'regatas/')}"><span class="eyebrow">{NAV[lang][3]}</span><h3>{L(lang, 'Campeonato de España 470 Mixto 2026', 'Spanish Mixed 470 Championship 2026')}</h3><p class="muted">{L(lang, 'Nueve mangas en Vilagarcía de Arousa, 31 puntos.', 'Nine races in Vilagarcía de Arousa, 31 points.')}</p></a>
+  <a class="tile" href="{url(lang, 'palmares/')}"><span class="eyebrow">{NAV[lang][4]}</span><h3>{L(lang, 'Resultados de Andrea, de Gabriel y juntos', "Andrea's, Gabriel's and joint results")}</h3><p class="muted">{L(lang, 'De Optimist y 420 a Snipe y 470.', 'From Optimist and 420 to Snipe and 470.')}</p></a>
+  <a class="tile" href="{url(lang, 'galeria/')}"><span class="eyebrow">{NAV[lang][6]}</span><h3>{L(lang, 'Fotos por clases', 'Photos by class')}</h3><p class="muted">470 · 420 · Snipe · {L(lang, 'otras clases', 'other classes')}</p></a>
+ </div>
+</div></section>
+<section class="block alt"><div class="wrap">
+ <div class="cta"><div><h2>{L(lang, '¿Tu marca sube a bordo?', 'Will your brand come aboard?')}</h2><p>{L(lang, 'Buscamos apoyos para desplazamientos, transporte del barco, inscripciones, material y preparación.', 'We are looking for support for travel, boat transport, entry fees, equipment and training.')}</p></div>
+ <div class="btn-row"><a class="btn" href="{url(lang, 'patrocinio/')}">{L(lang, 'Ver propuestas', 'See proposals')}</a><a class="btn ghost" href="{PDF_DOSSIER}">{L(lang, 'Descargar dossier', 'Download dossier')}</a><a class="btn ghost" href="{url(lang, 'presentacion/')}">{L(lang, 'Tarjeta de presentación', 'Presentation card')}</a></div></div>
+</div></section>
+""", home=True)
+
+    # ---------- EQUIPO ----------
+    out["equipo/"] = page(lang, "equipo/", NAV[lang][1],
+        L(lang, "Andrea Stinga, patrona, y Gabriel Gallego, tripulante: la tripulación AG ESP7 de 470 Mixto.", "Andrea Stinga, helm, and Gabriel Gallego, crew: the AG ESP7 Mixed 470 team."),
+        page_hero(lang, "AG ESP7", NAV[lang][1], L(lang, "Dos regatistas del Real Club Náutico de Arrecife que comparten barco desde el 420 y hoy compiten juntos en 470 Mixto.", "Two sailors from Real Club Náutico de Arrecife who have shared a boat since the 420 and now race together in the Mixed 470.")) + f"""
+<section class="block"><div class="wrap"><div class="grid-2">
+ <article class="card crew-card"><img src="/assets/sailing-action.jpg" alt="{L(lang, 'La tripulación AG ESP7 navegando en 470', 'The AG ESP7 crew sailing the 470')}" loading="lazy"><div class="body">
+  <span class="role">{L(lang, 'Patrona', 'Helm')}</span><h2>Andrea Stinga</h2>
+  <p>{L(lang, 'Rumbo, táctica y decisiones al timón.', 'Course, tactics and decisions on the helm.')}</p>
+  <p>{L(lang, 'Empezó en Optimist, con resultados documentados desde 2016, y después compartió con Gabriel el recorrido por 420, Snipe y 470.', 'She started in the Optimist, with documented results since 2016, and then shared the path through 420, Snipe and 470 with Gabriel.')}</p>
+  <ul><li>{L(lang, '2018 · Campeona insular de Fuerteventura de Optimist (absoluta y femenina)', '2018 · Fuerteventura Island Optimist champion (overall and women)')}</li><li>{L(lang, '2017 · Ganadora del X Trofeo ACCN, Optimist B', '2017 · Winner of the 10th ACCN Trophy, Optimist B')}</li><li>{L(lang, '2026 · 2.ª sub-24 en el Campeonato de España de 470 Mixto, con Gabriel', '2026 · 2nd U24 at the Spanish Mixed 470 Championship, with Gabriel')}</li></ul>
+  <div class="links-inline"><a class="btn navy" href="{url(lang, 'palmares/')}#historia-andrea">{L(lang, 'Palmarés de Andrea', "Andrea's results")}</a><a class="btn ghost" href="{FB_A}" rel="noopener">Facebook</a></div>
+ </div></article>
+ <article class="card crew-card"><img src="/assets/team.jpg" alt="{L(lang, 'El 470 de AG ESP7 en regata', 'The AG ESP7 470 racing')}" loading="lazy"><div class="body">
+  <span class="role">{L(lang, 'Tripulante', 'Crew')}</span><h2>Gabriel Gallego</h2>
+  <p>{L(lang, 'Equilibrio, maniobra y coordinación.', 'Balance, manoeuvres and coordination.')}</p>
+  <p>{L(lang, 'Además de su recorrido con Andrea en vela doble, navega con otras tripulaciones en Match Race, barquillos de vela latina y cruceros.', 'Besides his double-handed path with Andrea, he sails with other crews in Match Race, lateen-sail boats and keelboats.')}</p>
+  <ul><li>{L(lang, '2026 · Bronce en el Campeonato de España de Cruceros con Antigua Craiova (RCNA)', '2026 · Bronze at the Spanish Keelboat Championship with Antigua Craiova (RCNA)')}</li><li>{L(lang, '2025 · Campeón de Canarias de vela latina con El Romerito', '2025 · Canary Islands lateen-sail champion with El Romerito')}</li><li>{L(lang, '2025 · Campeón de España de Match Race con su tripulación', '2025 · Spanish Match Race champion with his crew')}</li></ul>
+  <div class="links-inline"><a class="btn navy" href="{url(lang, 'palmares/')}#historia-gabriel">{L(lang, 'Palmarés de Gabriel', "Gabriel's results")}</a><a class="btn ghost" href="{FB_G}" rel="noopener">Facebook</a></div>
+ </div></article>
+</div></div></section>
+<section class="block alt"><div class="wrap"><div class="card"><h2>{L(lang, 'Juntos en el barco', 'Together on board')}</h2><p>{L(lang, 'Andrea y Gabriel compiten juntos desde el 420, pasaron por el Snipe —con un Mundial juvenil en Miami en 2024— y hoy navegan en 470 Mixto, clase olímpica. Su club de referencia es el Real Club Náutico de Arrecife.', 'Andrea and Gabriel have raced together since the 420, moved on to the Snipe —including the 2024 Junior Worlds in Miami— and now sail the Olympic Mixed 470. Their home club is Real Club Náutico de Arrecife.')}</p><a class="btn" href="{url(lang, 'trayectoria/')}">{L(lang, 'Ver trayectoria', 'See track record')}</a></div></div></section>
+""")
+
+    # ---------- TRAYECTORIA ----------
+    tl = [
+        ("2016", L(lang, "Andrea, 2.ª en el Trofeo Santa Rosa (Optimist C).", "Andrea, 2nd at the Santa Rosa Trophy (Optimist C).")),
+        ("2017", L(lang, "Andrea gana el X Trofeo ACCN en Optimist B; el RCNA gana por clubes.", "Andrea wins the 10th ACCN Trophy in Optimist B; RCNA wins the club ranking.")),
+        ("2018", L(lang, "Andrea, campeona insular de Fuerteventura de Optimist.", "Andrea, Fuerteventura Island Optimist champion.")),
+        ("2021", L(lang, "Juntos en 420: 2.º mixto sub-19 en la Copa de España (El Balís).", "Together in the 420: 2nd mixed U19 at the Spanish Cup (El Balís).")),
+        ("2022", L(lang, "420: campeones de Canarias mixtos y 2.º mixto en la Copa de Canarias.", "420: Canary Islands mixed champions and 2nd mixed at the Canary Islands Cup.")),
+        ("2023", L(lang, "Paso al Snipe: 5.º en la Semana Olímpica Canaria de Vela.", "Move to the Snipe: 5th at the Canary Islands Olympic Sailing Week.")),
+        ("2024", L(lang, "Mundial juvenil de Snipe en Miami: 24.º de 46 tripulaciones.", "Snipe Junior Worlds in Miami: 24th of 46 crews.")),
+        ("2025", L(lang, "Gabriel, campeón de España de Match Race y de Canarias de vela latina con otras tripulaciones.", "Gabriel, Spanish Match Race champion and Canary lateen-sail champion with other crews.")),
+        ("2026", L(lang, "470 Mixto: subcampeones de España sub-24 y 4.º absoluto. Gabriel, bronce en Cruceros.", "Mixed 470: Spanish U24 runners-up and 4th overall. Gabriel, bronze in keelboats.")),
+    ]
+    out["trayectoria/"] = page(lang, "trayectoria/", NAV[lang][2],
+        L(lang, "Trayectoria individual y conjunta de Andrea Stinga y Gabriel Gallego.", "Individual and joint track record of Andrea Stinga and Gabriel Gallego."),
+        page_hero(lang, "2016 – 2026", NAV[lang][2], L(lang, "Del Optimist al 470 Mixto: la evolución de la tripulación, año a año.", "From the Optimist to the Mixed 470: the crew's progress, year by year.")) + f"""
+<section class="block"><div class="wrap grid-2">
+ <div><ol class="timeline">{''.join(f'<li><span class="year">{y}</span><p>{t}</p></li>' for y, t in tl)}</ol></div>
+ <div class="card"><h2>{L(lang, 'Clases navegadas', 'Classes sailed')}</h2><ul><li><strong>Optimist</strong> — {L(lang, 'etapa individual de Andrea', "Andrea's solo stage")}</li><li><strong>420</strong> — {L(lang, 'primera etapa juntos', 'first stage together')}</li><li><strong>Snipe</strong> — {L(lang, 'Semana Olímpica Canaria y Mundial juvenil', 'Canary Olympic Week and Junior Worlds')}</li><li><strong>470 Mixto</strong> — {L(lang, 'clase olímpica actual', 'current Olympic class')}</li><li><strong>Match Race, vela latina, cruceros</strong> — {L(lang, 'Gabriel con otras tripulaciones', 'Gabriel with other crews')}</li></ul>
+ <div class="btn-row"><a class="btn" href="{url(lang, 'palmares/')}">{NAV[lang][4]}</a><a class="btn navy" href="{url(lang, 'regatas/')}">{NAV[lang][3]}</a></div></div>
+</div></section>
+""")
+
+    # ---------- REGATAS ----------
+    hist = [r for r in sorted_results() if r["who"] == "juntos"]
+    out["regatas/"] = page(lang, "regatas/", NAV[lang][3],
+        L(lang, "Regatas de AG ESP7: Campeonato de España de 470 Mixto 2026 y participaciones anteriores.", "AG ESP7 regattas: 2026 Spanish Mixed 470 Championship and previous events."),
+        page_hero(lang, L(lang, "Calendario y crónicas", "Calendar and reports"), NAV[lang][3], L(lang, "Las regatas de la tripulación, con resultados y fuentes.", "The crew's regattas, with results and sources."), "/assets/team.jpg") + f"""
+<section class="block"><div class="wrap grid-2">
+ <article class="card"><span class="eyebrow">{L(lang, 'Última regata', 'Latest regatta')}</span><h2>{L(lang, 'Campeonato de España 470 Mixto', 'Spanish Mixed 470 Championship')}</h2>
+  <p><strong>Vilagarcía de Arousa · {L(lang, '30 de octubre – 1 de noviembre de 2026', '30 October – 1 November 2026')}</strong></p>
+  <p>{L(lang, 'Nueve mangas con muy buenas condiciones de mar y viento. Andrea y Gabriel terminaron con 31 puntos: <strong>4.º en la general absoluta</strong> y <strong>subcampeones de España sub-24</strong>, con el apoyo de CACT Lanzarote.', 'Nine races in great wind and sea conditions. Andrea and Gabriel finished on 31 points: <strong>4th overall</strong> and <strong>Spanish U24 runners-up</strong>, supported by CACT Lanzarote.')}</p>
+  <div class="btn-row"><a class="btn" href="https://escora.rfgvela.es/results/semana-olimpica-galicia" rel="noopener">{L(lang, 'Clasificación oficial', 'Official results')} ↗</a><a class="btn navy" href="{url(lang, 'actualidad/')}">{L(lang, 'Crónicas', 'Reports')}</a></div></article>
+ <article class="card"><span class="eyebrow">{L(lang, 'Próximas regatas', 'Upcoming regattas')}</span><h2>{L(lang, 'Calendario', 'Calendar')}</h2><p>{L(lang, 'Todavía no hay participaciones confirmadas publicadas. Las añadiremos aquí en cuanto se confirmen.', 'No confirmed entries have been published yet. We will add them here as soon as they are confirmed.')}</p><p><a href="{IG}">{L(lang, 'Síguenos en Instagram', 'Follow us on Instagram')} @ag_esp7</a></p></article>
+</div></section>
+<section class="block alt"><div class="wrap"><h2>{L(lang, 'Regatas anteriores juntos', 'Previous regattas together')}</h2><div class="results">{''.join(result_card(lang, r) for r in hist)}</div></div></section>
+""")
+
+    # ---------- PALMARÉS ----------
+    cards = "".join(result_card(lang, r) for r in sorted_results())
+    out["palmares/"] = page(lang, "palmares/", NAV[lang][4],
+        L(lang, "Palmarés de Andrea Stinga, Gabriel Gallego y de la tripulación conjunta, con fuentes.", "Results of Andrea Stinga, Gabriel Gallego and the joint crew, with sources."),
+        page_hero(lang, L(lang, "Resultados con fuente", "Sourced results"), NAV[lang][4], L(lang, "Filtra por Andrea, Gabriel o los resultados conseguidos juntos. Ordenados del más reciente al más antiguo.", "Filter by Andrea, Gabriel or the results achieved together. Ordered from newest to oldest."), "/assets/podium.jpg") + f"""
+<section class="block" id="palmares"><div class="wrap">
+ <span id="historias"></span><span id="historia-andrea"></span><span id="historia-gabriel"></span>
+ <div class="filters" role="tablist" aria-label="{L(lang, 'Filtrar palmarés', 'Filter results')}">
+  <button class="filter" role="tab" type="button" data-pfilter="andrea" aria-controls="results-list">Andrea</button>
+  <button class="filter" role="tab" type="button" data-pfilter="gabriel" aria-controls="results-list">Gabriel</button>
+  <button class="filter" role="tab" type="button" data-pfilter="juntos" aria-controls="results-list">{L(lang, 'Juntos', 'Together')}</button>
+ </div>
+ <p class="counter" id="results-count" aria-live="polite"></p>
+ <div class="results" id="results-list" role="tabpanel">{cards}</div>
+ <p class="small muted" style="margin-top:2rem">{L(lang, 'Cada resultado corresponde a su clase, categoría y competición; no se suman como medallas de una única categoría. Los resultados sin año documentado en el archivo consultado aparecen al final.', 'Each result belongs to its own class, category and event; they are not added up as medals of a single category. Results without a documented year in the consulted archive appear last.')}</p>
+</div></section>
+""")
+
+    # ---------- ACTUALIDAD ----------
+    news = [
+        ("04/11/2026", L(lang, "Subcampeones de España sub-24 en 470 Mixto", "Spanish U24 runners-up in the Mixed 470"),
+         L(lang, "Andrea y Gabriel terminan 4.º en la general y 2.º sub-24 del Campeonato de España de 470 Mixto en Vilagarcía de Arousa, tras nueve mangas y 31 puntos.", "Andrea and Gabriel finish 4th overall and 2nd U24 at the Spanish Mixed 470 Championship in Vilagarcía de Arousa, after nine races and 31 points."),
+         [("RCNA", "https://rcna.es/category/nautica/clase-470/"), ("RFEV", "https://rfev.es/konitzer/torrado-y-ruiz/korecka-campeones-de-espana-de-49er-y-470/"), ("RFGVela", "https://www.rfgvela.es/2026/11/las-inmejorables-condiciones-de-mar-y-viento-en-vilagarcia-de-arousa-rubrican-un-brillante-campeonato-de-espana-de-470-y-49er/"), ("Cadena SER", "https://cadenaser.com/canarias/2026/11/04/andrea-stinga-y-gabriel-gallego-subcampeones-en-el-campeonato-de-espana-470-mixto-ser-lanzarote/"), ("Lanzarote Deportes", "https://lanzarotedeportes.com/andrea-stinga-y-gabriel-gallego-subcampeones-en-el-campeonato-de-espana-470-mixto2026/"), ("Radio Marca Lanzarote (05/11)", "https://www.radiomarcalanzarote.com/mas-deportes/nuevo-podio-nacional-para-la-vela-lanzarotena")]),
+        ("2026", L(lang, "Gabriel, bronce en el Campeonato de España de Cruceros", "Gabriel takes bronze at the Spanish Keelboat Championship"),
+         L(lang, "Con Antigua Craiova, del RCNA, en Calpe.", "With RCNA's Antigua Craiova, in Calpe."),
+         [("La Voz de Lanzarote", "https://www.lavozdelanzarote.com/deportes/lanzarote-logra-bronce-en-campeonato-espana-cruceros_246744_102.html")]),
+        ("08/11/2025", L(lang, "El Romerito, campeón de Canarias de vela latina", "El Romerito, Canary Islands lateen-sail champion"),
+         L(lang, "Gabriel, en la tripulación de David Martín, gana el XXXIV Campeonato de Canarias de barquillos de 5 metros en Arrecife.", "Gabriel, in David Martín's crew, wins the 34th Canary Islands Championship for 5-metre lateen boats in Arrecife."),
+         [("RTVC", "https://rtvc.es/romerito-campeon-camponato-canarias-barquillos-vela-latina-8-noviembre-2025/")]),
+        ("17/06/2025", L(lang, "Campeones de España de Match Race", "Spanish Match Race champions"),
+         L(lang, "Gabriel y su tripulación, primera tripulación española y 3.ª de la general internacional en Calpe.", "Gabriel and his crew, first Spanish crew and 3rd in the international standings in Calpe."),
+         [("Cadena SER", "https://cadenaser.com/canarias/2025/06/17/alberto-morales-miguel-morales-y-gabriel-gallego-campeones-de-espana-de-match-race-ser-lanzarote/")]),
+        ("02/01/2024", L(lang, "Rumbo al Mundial juvenil de Snipe en Miami", "Heading to the Snipe Junior Worlds in Miami"),
+         L(lang, "Andrea y Gabriel representan al RCNA en el Mundial juvenil de Snipe (Coconut Grove Sailing Club). Terminaron 24.º de 46 tripulaciones.", "Andrea and Gabriel represent RCNA at the Snipe Junior Worlds (Coconut Grove Sailing Club). They finished 24th of 46 crews."),
+         [("RCNA", "https://rcna.es/junior-snipe-world-championship-2024/"), ("NETVela", "https://netvela.com.br/competicoes_sub_edicoes_results.php?ca=0517&idx=9015")]),
+    ]
+    news_html = "".join(
+        f'<article class="card"><span class="eyebrow">{d}</span><h3>{e(t)}</h3><p>{e(s)}</p><p class="small">{L(lang, "Fuentes", "Sources")}: ' +
+        " · ".join(f'<a href="{e(u)}" rel="noopener">{e(n)}</a>' for n, u in src) + '</p></article>'
+        for d, t, s, src in news)
+    out["actualidad/"] = page(lang, "actualidad/", NAV[lang][5],
+        L(lang, "Noticias de AG ESP7, Andrea Stinga y Gabriel Gallego.", "News about AG ESP7, Andrea Stinga and Gabriel Gallego."),
+        page_hero(lang, L(lang, "Noticias", "News"), NAV[lang][5], L(lang, "Lo último de la tripulación, siempre con enlace a la fuente.", "The latest from the crew, always linked to the source."), "/assets/sailing.jpg") +
+        f'<section class="block"><div class="wrap"><div class="grid">{news_html}</div></div></section>')
+
+    # ---------- GALERÍA ----------
+    cats = [("all", L(lang, "Todas", "All")), ("470", "470"), ("420", "420"), ("snipe", "Snipe"), ("otras", L(lang, "Otras clases", "Other classes"))]
+    figs = "".join(
+        f'<figure data-cat="{c}"><button type="button" aria-label="{L(lang, "Ampliar", "Enlarge")}: {e(alt[lang])}"><img src="{src}" data-full="{src}" alt="{e(alt[lang])}" loading="lazy"></button>'
+        f'<figcaption>{e(cap[lang])}<small>{L(lang, "Foto", "Photo")}: {e(cr)}</small></figcaption></figure>'
+        for c, src, alt, cap, cr in GALLERY)
+    out["galeria/"] = page(lang, "galeria/", NAV[lang][6],
+        L(lang, "Galería de fotos de AG ESP7 por clases: 470, 420, Snipe y otras.", "AG ESP7 photo gallery by class: 470, 420, Snipe and others."),
+        page_hero(lang, L(lang, "Fotos con crédito", "Credited photos"), NAV[lang][6], L(lang, "Imágenes publicadas por clubes y medios, con su fuente.", "Images published by clubs and media, with their source."), "/assets/sailing-action.jpg") + f"""
+<section class="block"><div class="wrap">
+ <div class="filters" role="group" aria-label="{L(lang, 'Filtrar por clase', 'Filter by class')}">{''.join(f'<button class="filter" type="button" data-gfilter="{k}" aria-pressed="false">{v}</button>' for k, v in cats)}</div>
+ <p class="counter" id="gallery-count" aria-live="polite"></p>
+ <div class="gallery">{figs}</div>
+</div></section>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="{L(lang, 'Visor de imágenes', 'Image viewer')}" aria-hidden="true">
+ <span class="lb-count"></span>
+ <button class="lb-btn lb-close" type="button" aria-label="{L(lang, 'Cerrar', 'Close')}">×</button>
+ <button class="lb-btn lb-prev" type="button" aria-label="{L(lang, 'Anterior', 'Previous')}">‹</button>
+ <img src="" alt="">
+ <button class="lb-btn lb-next" type="button" aria-label="{L(lang, 'Siguiente', 'Next')}">›</button>
+ <div class="cap"></div>
+</div>
+""")
+
+    # ---------- PATROCINIO ----------
+    modes = [
+        (L(lang, "Patrocinador principal / alianza de temporada", "Main sponsor / season partnership"), L(lang, "Presencia destacada durante la temporada y acciones conjuntas.", "Prominent presence throughout the season and joint activities.")),
+        (L(lang, "Patrocinador de regata", "Regatta sponsor"), L(lang, "Apoyo a una competición concreta: desplazamiento, inscripción o transporte.", "Support for a specific event: travel, entry fee or transport.")),
+        (L(lang, "Colaborador técnico / material y servicios", "Technical partner / equipment and services"), L(lang, "Material, mantenimiento, preparación o servicios profesionales.", "Equipment, maintenance, training or professional services.")),
+    ]
+    needs = L(lang, ["Desplazamientos", "Transporte del barco", "Inscripciones", "Mantenimiento", "Material", "Preparación deportiva"],
+                    ["Travel", "Boat transport", "Entry fees", "Maintenance", "Equipment", "Training"])
+    steps = L(lang, ["Elegir objetivos", "Concretar aportación y alcance", "Acordar acciones, fechas y permisos por escrito", "Compartir seguimiento"],
+                    ["Choose objectives", "Define contribution and scope", "Agree actions, dates and permissions in writing", "Share follow-up"])
+    out["patrocinio/"] = page(lang, "patrocinio/", NAV[lang][7],
+        L(lang, "Apoya a AG ESP7: modalidades de patrocinio y colaboración con la tripulación de 470 Mixto de Lanzarote.", "Support AG ESP7: sponsorship and partnership options with Lanzarote's Mixed 470 crew."),
+        page_hero(lang, L(lang, "Tu marca a bordo", "Your brand on board"), NAV[lang][7], L(lang, "Una tripulación joven de Lanzarote, con resultados nacionales y un proyecto olímpico en 470 Mixto.", "A young crew from Lanzarote with national results and an Olympic-class project in the Mixed 470."), "/assets/sailing.jpg") + f"""
+<section class="block"><div class="wrap">
+ <h2>{L(lang, 'Qué ofrecemos', 'What we offer')}</h2>
+ <div class="grid">
+  <div class="card"><h3>{L(lang, 'Visibilidad', 'Visibility')}</h3><p>{L(lang, 'Presencia en barco, equipación y soportes, sujeta a los espacios disponibles y a la normativa de cada competición.', 'Presence on the boat, kit and materials, subject to available space and each event’s rules.')}</p></div>
+  <div class="card"><h3>{L(lang, 'Contenido', 'Content')}</h3><p>{L(lang, 'Contenidos de entrenamientos y regatas para tus canales y los nuestros.', 'Training and racing content for your channels and ours.')}</p></div>
+  <div class="card"><h3>{L(lang, 'Menciones y acciones', 'Mentions and activities')}</h3><p>{L(lang, 'Menciones en web y redes, y acciones conjuntas acordadas.', 'Mentions on the website and social media, and agreed joint activities.')}</p></div>
+  <div class="card"><h3>{L(lang, 'Seguimiento', 'Follow-up')}</h3><p>{L(lang, 'Te contamos qué acciones se hicieron y qué resultados deportivos se obtuvieron.', 'We report the activities carried out and the sporting results achieved.')}</p></div>
+ </div>
+</div></section>
+<section class="block alt"><div class="wrap">
+ <h2>{L(lang, 'Modalidades', 'Options')}</h2>
+ <div class="grid">{''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in modes)}</div>
+ <h2 style="margin-top:3rem">{L(lang, 'Qué cubre tu apoyo', 'What your support covers')}</h2>
+ <div class="tags">{''.join(f'<span class="tag">{e(n)}</span>' for n in needs)}</div>
+ <h2 style="margin-top:3rem">{L(lang, 'Cómo lo hacemos', 'How it works')}</h2>
+ <ol class="steps">{''.join(f'<li class="card">{e(s)}</li>' for s in steps)}</ol>
+</div></section>
+<section class="block"><div class="wrap grid-2">
+ <div class="card"><h2>{L(lang, 'Cuéntanos tu idea', 'Tell us your idea')}</h2>
+  <p class="muted small">{L(lang, 'El formulario prepara un mensaje en tu navegador. No se envía automáticamente: cópialo y mándalo por mensaje directo a @ag_esp7 en Instagram.', 'The form prepares a message in your browser. It is not sent automatically: copy it and send it as a direct message to @ag_esp7 on Instagram.')}</p>
+  <form class="form" id="sponsor-form" novalidate>
+   <label>{L(lang, 'Marca o empresa', 'Brand or company')}<input name="brand" autocomplete="organization" required></label>
+   <label>{L(lang, 'Modalidad', 'Option')}<select name="mode">{''.join(f'<option>{e(t)}</option>' for t, _ in modes)}</select></label>
+   <label>{L(lang, 'Idea o propuesta', 'Idea or proposal')}<textarea name="idea" required></textarea></label>
+   <button class="btn" type="submit">{L(lang, 'Preparar mensaje', 'Prepare message')}</button>
+  </form>
+  <p class="status" id="sponsor-status" aria-live="polite"></p>
+  <div class="out" id="sponsor-msg" hidden></div>
+  <div class="btn-row"><button class="btn navy" type="button" id="sponsor-copy" hidden>{L(lang, 'Copiar mensaje', 'Copy message')}</button><a class="btn" id="sponsor-ig" href="https://ig.me/m/ag_esp7" rel="noopener" hidden>{L(lang, 'Abrir Instagram', 'Open Instagram')} ↗</a></div>
+ </div>
+ <div class="card"><h2>{L(lang, 'Quienes ya nos apoyan', 'Who already supports us')}</h2>{sponsor_strip(lang, cards=True)}
+  <div class="btn-row"><a class="btn" href="{PDF_DOSSIER}">{L(lang, 'Dossier de patrocinio (PDF, en español)', 'Sponsorship dossier (PDF, in Spanish)')}</a><a class="btn navy" href="{url(lang, 'presentacion/')}">{NAV[lang][8]}</a></div></div>
+</div></section>
+""")
+
+    # ---------- PRESENTACIÓN ----------
+    out["presentacion/"] = page(lang, "presentacion/", NAV[lang][8],
+        L(lang, "Tarjeta de presentación y dossier de patrocinio de AG ESP7.", "AG ESP7 presentation card and sponsorship dossier."),
+        page_hero(lang, "AG ESP7", NAV[lang][8], L(lang, "Todo lo esencial del equipo en una página, para leer aquí o descargar.", "Everything essential about the team on one page, to read here or download."), "/assets/sailing.jpg") + f"""
+<section class="block alt"><div class="wrap">
+ <div class="pres"><div class="photo" style="background-image:url('/assets/sailing.jpg')" role="img" aria-label="{L(lang, 'Andrea y Gabriel navegando en 470', 'Andrea and Gabriel sailing the 470')}"></div>
+ <div class="body"><span class="eyebrow">AG ESP7 · 470 SAILING TEAM · LANZAROTE</span>
+  <h2>{L(lang, 'Una isla. Un equipo. Todo por navegar.', 'One island. One team. So much ahead.')}</h2>
+  <p><strong>Andrea Stinga</strong> — {L(lang, 'patrona', 'helm')}<br><strong>Gabriel Gallego</strong> — {L(lang, 'tripulante', 'crew')}</p>
+  <p class="result-card" style="max-width:none"><span class="big" style="font-size:2.2rem">2.º</span> {L(lang, 'España sub-24 · 4.º absoluto · 470 Mixto 2026', 'Spain U24 · 4th overall · Mixed 470 2026')}</p>
+  <p><a href="https://agesp7.es">agesp7.es</a> · <a href="{IG}">@ag_esp7</a></p>
+  <div class="btn-row"><a class="btn" href="{PDF_CARD[lang]}?v={V}" download>{L(lang, 'Descargar tarjeta (PDF)', 'Download card (PDF)')}</a><a class="btn navy" href="{PDF_CARD['en' if lang == 'es' else 'es']}?v={V}">{L(lang, 'Tarjeta en inglés', 'Card in Spanish')}</a></div>
+ </div></div>
+ <h2 style="margin-top:3rem">{L(lang, 'Nos apoyan', 'Our supporters')}</h2>
+ {sponsor_strip(lang)}
+ <details class="viewer"><summary>{L(lang, 'Leer el dossier completo aquí', 'Read the full dossier here (in Spanish)')}</summary>
+  <iframe src="{PDF_DOSSIER}" title="{L(lang, 'Dossier de patrocinio AG ESP7', 'AG ESP7 sponsorship dossier')}" loading="lazy"></iframe></details>
+ <p><a href="{PDF_DOSSIER}" target="_blank" rel="noopener">{L(lang, 'Abrir el dossier en otra pestaña', 'Open the dossier in a new tab')} ↗</a>{'' if lang == 'es' else ' — the full dossier is in Spanish.'}</p>
+</div></section>
+""")
+    return out
+
+def main():
+    for lang in ("es", "en"):
+        for slug, content in build(lang).items():
+            p = DIST / (("en/" if lang == "en" else "") + slug) / "index.html"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(content, encoding="utf-8")
+    (DIST / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#d52d40"/><path d="M32 10v36M32 12l14 26H32M30 16L18 38h12M12 46h40l-4 6H16z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>', encoding="utf-8")
+    (DIST / "404.html").write_text('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AG ESP7</title><link rel="stylesheet" href="/style.css"><body style="display:grid;place-items:center;min-height:100vh;text-align:center"><div><h1>404</h1><p>Página no encontrada · Page not found</p><a class="btn" href="/">agesp7.es</a></div></body></html>', encoding="utf-8")
+    (DIST / "CNAME").write_text("agesp7.es\n")
+    (DIST / ".nojekyll").write_text("")
+    print("OK", sum(1 for _ in DIST.rglob("index.html")), "páginas")
+
+if __name__ == "__main__":
+    main()
