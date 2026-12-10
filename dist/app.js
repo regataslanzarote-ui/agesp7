@@ -6,7 +6,7 @@
 
   /* Tema */
   var themeBtn=document.getElementById('theme-toggle');
-  function paintTheme(){ if(!themeBtn)return; var d=doc.getAttribute('data-theme')==='dark'; themeBtn.setAttribute('aria-pressed',d); themeBtn.setAttribute('aria-label',d?T.light:T.dark); themeBtn.title=d?T.light:T.dark; }
+  function paintTheme(){ if(!themeBtn)return; var d=doc.getAttribute('data-theme')==='dark'; themeBtn.setAttribute('aria-pressed',d); themeBtn.setAttribute('aria-label',d?T.light:T.dark); themeBtn.title=d?T.light:T.dark; var lb=themeBtn.querySelector('.theme-label'); if(lb)lb.textContent=d?lb.getAttribute('data-light'):lb.getAttribute('data-dark'); }
   if(themeBtn){ paintTheme(); themeBtn.addEventListener('click',function(){ var n=doc.getAttribute('data-theme')==='dark'?'light':'dark'; doc.setAttribute('data-theme',n); try{localStorage.setItem('ag-esp7-theme',n)}catch(e){} paintTheme(); }); }
 
   /* Cabecera compacta */
@@ -71,6 +71,14 @@
     lb.querySelector('.lb-next').addEventListener('click',function(){step(1)});
     lb.addEventListener('click',function(e){ if(e.target===lb)close(); });
     document.addEventListener('keydown',function(e){ if(!lb.classList.contains('open'))return; if(e.key==='Escape')close(); else if(e.key==='ArrowRight')step(1); else if(e.key==='ArrowLeft')step(-1); else if(e.key==='Tab'){ var fo=[].slice.call(lb.querySelectorAll('button')); var a=fo.indexOf(document.activeElement); e.preventDefault(); fo[(a+(e.shiftKey?-1:1)+fo.length)%fo.length].focus(); } });
+  }
+
+  /* Aparición suave al hacer scroll */
+  if('IntersectionObserver' in window && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    var rv=[].slice.call(document.querySelectorAll('.block .section-head, .block .card, .stat, .gal-strip a, .cta'));
+    doc.classList.add('js-reveal');
+    var io=new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{rootMargin:'0px 0px -8% 0px'});
+    rv.forEach(function(el,i){ el.classList.add('reveal'); el.style.transitionDelay=(i%4)*70+'ms'; io.observe(el); });
   }
 
   /* Formulario de patrocinio (local → Instagram) */
