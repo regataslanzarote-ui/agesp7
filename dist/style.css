@@ -432,3 +432,11 @@ html[data-theme="dark"] .stats{background:#0a1322;border-top:1px solid var(--lin
   .hero-foot .wrap{padding:.8rem 0}
   .hero{padding-bottom:4rem}
 }
+/* cabecera fusionada al bajar: barra superior + menú en azul marino */
+.site-header.compact{background:rgba(16,40,74,.97);box-shadow:0 4px 18px rgba(0,0,0,.22);--header-h:100px}
+.site-header.compact .topbar{max-height:40px;opacity:1;border-bottom:1px solid rgba(255,255,255,.12)}
+.site-header.compact .mainbar{height:64px}
+@media (max-width:760px){.site-header.compact{--header-h:64px}}
+/* selector de idioma con bandera */
+.lang{gap:.45rem}
+.lang .flag{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35);flex:none}

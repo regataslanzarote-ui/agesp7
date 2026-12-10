@@ -6,7 +6,7 @@ import json, html, os, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261210e"
+V = "20261210f"
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
 
@@ -49,6 +49,11 @@ ICONS = {
     "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
 }
 
+FLAGS = {
+    "en": '<svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fuk"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="fuk2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#fuk)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#fuk2)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
+    "es": '<svg class="flag" viewBox="0 0 750 500" aria-hidden="true"><path fill="#AA151B" d="M0 0h750v500H0z"/><path fill="#F1BF00" d="M0 125h750v250H0z"/></svg>',
+}
+
 def L(lang, es, en):
     return es if lang == "es" else en
 
@@ -74,7 +79,7 @@ def page(lang, slug, title, desc, body, home=False):
     bar_items = [("", "home", NAV[lang][0]), ("regatas/", "flag", NAV[lang][3]), ("palmares/", "trophy", NAV[lang][4]), ("patrocinio/", "hand", NAV[lang][7])]
     bar = "".join(f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == slug else ""}>{ICONS[ic]}<span>{e(n)}</span></a>' for p, ic, n in bar_items)
     switch = (f'<a class="lang" href="{url(other, slug)}" hreflang="{other}" lang="{other}" '
-              f'aria-label="{L(lang, "Read in English", "Leer en español")}">{L(lang, "🇬🇧 EN", "🇪🇸 ES")}</a>')
+              f'aria-label="{L(lang, "Read in English", "Leer en español")}">{FLAGS[other]}<span>{other.upper()}</span></a>')
     full_title = f"{title} · AG ESP7" if slug else "AG ESP7 · 470 Sailing Team · Lanzarote"
     return f"""<!doctype html>
 <html lang="{lang}">
