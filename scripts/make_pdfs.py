@@ -133,7 +133,7 @@ def dossier():
     text(c, "Campeonato de España de 470 Mixto · Vilagarcía de Arousa · 2026 · 31 puntos en 9 mangas", 60, H - 165, 11, white)
     text(c, "Con el apoyo de CACT Lanzarote · Real Club Náutico de Arrecife", 60, H - 185, 10, white)
     y = H - 245
-    for r in [x for x in R if x["who"] == "juntos" and x["id"] != "ce-470-2026"]:
+    for r in [x for x in R if x["who"] == "juntos" and x["id"] != "ce-470-2026" and x.get("dossier", True)]:
         yr = str(r["year"]) if r["year"] else "Sin año documentado"
         y = text(c, f"{yr} · {r['class']} · {r['title']['es']}", 40, y, 12, NAVY, "Helvetica-Bold")
         y = text(c, r["category"]["es"] + (" — " + r["note"]["es"] if r.get("note") else ""), 40, y, 10.5, width=W - 80) - 8
