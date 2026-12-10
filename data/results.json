@@ -173,6 +173,29 @@
   "order": 2
  },
  {
+  "id": "junior-worlds-470-2026",
+  "who": "juntos",
+  "year": 2026,
+  "class": "470 Mixto",
+  "place": 47,
+  "order": 3,
+  "dossier": false,
+  "title": {
+   "es": "Mundial Juvenil de 470",
+   "en": "470 Junior World Championship"
+  },
+  "category": {
+   "es": "47.º · 55 equipos de 18 países",
+   "en": "47th · 55 teams from 18 nations"
+  },
+  "note": {
+   "es": "Gdynia (Polonia), 11–17 jul 2026, dentro de las Gdynia Sailing Days. 200 puntos netos.",
+   "en": "Gdynia (Poland), 11–17 Jul 2026, part of Gdynia Sailing Days. 200 net points."
+  },
+  "source_name": "470 Class (clasificación oficial)",
+  "source_url": "https://2026juniorworlds.470.org/en/default/races/race-resultsall"
+ },
+ {
   "id": "snipe-worlds-2024",
   "who": "juntos",
   "year": 2024,
