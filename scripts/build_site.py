@@ -6,7 +6,7 @@ import json, html, os, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261210b"
+V = "20261210c"
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
 
@@ -166,22 +166,20 @@ def build(lang):
         L(lang, "Andrea Stinga y Gabriel Gallego, tripulación de 470 Mixto de Lanzarote. Subcampeones de España sub-24 en 2026.",
                 "Andrea Stinga and Gabriel Gallego, a Mixed 470 crew from Lanzarote. Spanish U24 runners-up in 2026."),
         f"""
-<section class="hero" style="background-image:url('/assets/sailing.jpg')">
- <div class="wrap">
-  <div>
-   <span class="eyebrow">AG ESP7 · 470 SAILING TEAM · LANZAROTE</span>
-   <h1>{L(lang, '<span>Una isla.</span><span>Un equipo.</span><span>Todo por navegar.</span>', '<span>One island.</span><span>One team.</span><span>So much ahead.</span>')}</h1>
-   <p>{L(lang, 'Andrea Stinga y Gabriel Gallego. Desde Lanzarote, con el siguiente reto en la proa.', 'Andrea Stinga and Gabriel Gallego. From Lanzarote, with the next challenge on the bow.')}</p>
-   <div class="btn-row"><a class="btn" href="{url(lang, 'equipo/')}">{L(lang, 'Conoce a la tripulación', 'Meet the crew')}</a><a class="btn ghost" href="{url(lang, 'patrocinio/')}">{L(lang, 'Súmate como patrocinador', 'Become a sponsor')}</a></div>
-  </div>
-  <aside class="result-card" aria-label="{L(lang, 'Resultado destacado', 'Featured result')}">
-   <div class="big">2.º</div>
-   <p><strong>{L(lang, 'España sub-24 · 470 Mixto', 'Spain U24 · Mixed 470')}</strong></p>
-   <p>{L(lang, '4.º absoluto · Vilagarcía de Arousa, 2026', '4th overall · Vilagarcía de Arousa, 2026')}</p>
-   <p><a href="{url(lang, 'palmares/')}">{L(lang, 'Ver palmarés', 'See results')} →</a></p>
-  </aside>
- </div>
+<section class="hero">
+ <img class="hero-bg" src="/assets/sailing.jpg" alt="{L(lang, 'Andrea Stinga y Gabriel Gallego navegando en 470 Mixto', 'Andrea Stinga and Gabriel Gallego sailing a Mixed 470')}" width="2048" height="1366" fetchpriority="high">
  <span class="photo-credit">{L(lang, 'Foto', 'Photo')}: Clara Giraldo / RCNA</span>
+ <div class="wrap hero-content">
+  <span class="eyebrow">AG ESP7 · 470 SAILING TEAM · LANZAROTE</span>
+  <h1>{L(lang, '<span>Una isla.</span><span>Un equipo.</span><span>Todo por navegar.</span>', '<span>One island.</span><span>One team.</span><span>So much ahead.</span>')}</h1>
+  <p>{L(lang, 'Andrea Stinga y Gabriel Gallego. Desde Lanzarote, con el siguiente reto en la proa.', 'Andrea Stinga and Gabriel Gallego. From Lanzarote, with the next challenge on the bow.')}</p>
+  <div class="btn-row"><a class="btn" href="{url(lang, 'equipo/')}">{L(lang, 'Conoce a la tripulación', 'Meet the crew')}</a><a class="btn ghost" href="{url(lang, 'patrocinio/')}">{L(lang, 'Súmate como patrocinador', 'Become a sponsor')}</a></div>
+  <a class="result-card" href="{url(lang, 'palmares/')}" aria-label="{L(lang, 'Resultado destacado: ver palmarés', 'Featured result: see results')}">
+   <span class="big">2.º</span>
+   <span class="rc-text"><strong>{L(lang, 'España sub-24 · 470 Mixto', 'Spain U24 · Mixed 470')}</strong><span>{L(lang, '4.º absoluto · Vilagarcía de Arousa, 2026', '4th overall · Vilagarcía de Arousa, 2026')}</span></span>
+   <span class="rc-arrow" aria-hidden="true">→</span>
+  </a>
+ </div>
 </section>
 <section class="block"><div class="wrap">
  <div class="section-head"><div><span class="eyebrow">{L(lang, 'Nos apoyan', 'Our supporters')}</span><h2>{L(lang, 'Gracias por navegar con nosotros', 'Thank you for sailing with us')}</h2></div></div>
