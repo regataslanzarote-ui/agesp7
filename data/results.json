@@ -18,7 +18,13 @@
    "en": "10–11 November, Puerto del Rosario."
   },
   "source_name": "La Voz de Lanzarote",
-  "source_url": "https://www.lavozdelanzarote.com/deportes/andrea-stinga-rcna-vence-en-el-campeonato-insular-de-fuerteventura-de-la-clase-optimist_133250_102.html"
+  "source_url": "https://www.lavozdelanzarote.com/deportes/andrea-stinga-rcna-vence-en-el-campeonato-insular-de-fuerteventura-de-la-clase-optimist_133250_102.html",
+  "loc": {
+   "es": "Puerto del Rosario (Fuerteventura)",
+   "en": "Puerto del Rosario (Fuerteventura)",
+   "lat": 28.4996,
+   "lon": -13.8573
+  }
  },
  {
   "id": "opti-accn-2017",
@@ -81,7 +87,13 @@
    "en": "Calpe. Crew including Alberto and Miguel Ángel Morales, Alejandro Martín and Alonso Pérez."
   },
   "source_name": "La Voz de Lanzarote",
-  "source_url": "https://www.lavozdelanzarote.com/deportes/lanzarote-logra-bronce-en-campeonato-espana-cruceros_246744_102.html"
+  "source_url": "https://www.lavozdelanzarote.com/deportes/lanzarote-logra-bronce-en-campeonato-espana-cruceros_246744_102.html",
+  "loc": {
+   "es": "Calpe (Alicante)",
+   "en": "Calpe (Alicante, Spain)",
+   "lat": 38.6389,
+   "lon": 0.0726
+  }
  },
  {
   "id": "latina-2025",
@@ -103,7 +115,13 @@
    "en": "Arrecife. David Martín's crew."
   },
   "source_name": "RTVC",
-  "source_url": "https://rtvc.es/romerito-campeon-camponato-canarias-barquillos-vela-latina-8-noviembre-2025/"
+  "source_url": "https://rtvc.es/romerito-campeon-camponato-canarias-barquillos-vela-latina-8-noviembre-2025/",
+  "loc": {
+   "es": "Arrecife (Lanzarote)",
+   "en": "Arrecife (Lanzarote)",
+   "lat": 28.9631,
+   "lon": -13.5477
+  }
  },
  {
   "id": "matchrace-2025",
@@ -125,7 +143,13 @@
    "en": "Calpe. 3rd in the international standings and first Spanish crew."
   },
   "source_name": "Cadena SER",
-  "source_url": "https://cadenaser.com/canarias/2025/06/17/alberto-morales-miguel-morales-y-gabriel-gallego-campeones-de-espana-de-match-race-ser-lanzarote/"
+  "source_url": "https://cadenaser.com/canarias/2025/06/17/alberto-morales-miguel-morales-y-gabriel-gallego-campeones-de-espana-de-match-race-ser-lanzarote/",
+  "loc": {
+   "es": "Calpe (Alicante)",
+   "en": "Calpe (Alicante, Spain)",
+   "lat": 38.6389,
+   "lon": 0.0726
+  }
  },
  {
   "id": "pgp-vilamoura-2026",
@@ -148,7 +172,13 @@
    "en": "Vilamoura (Portugal), 26–29 Nov 2026. International Olympic-class regatta: 8 races, 245 net points. Best race: 26th."
   },
   "source_name": "Vilamoura Sailing",
-  "source_url": "https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en"
+  "source_url": "https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en",
+  "loc": {
+   "es": "Vilamoura (Portugal)",
+   "en": "Vilamoura (Portugal)",
+   "lat": 37.0745,
+   "lon": -8.117
+  }
  },
  {
   "id": "ce-470-2026",
@@ -170,7 +200,13 @@
   },
   "source_name": "RFEV",
   "source_url": "https://rfev.es/konitzer/torrado-y-ruiz/korecka-campeones-de-espana-de-49er-y-470/",
-  "order": 2
+  "order": 2,
+  "loc": {
+   "es": "Vilagarcía de Arousa (Pontevedra)",
+   "en": "Vilagarcía de Arousa (Spain)",
+   "lat": 42.596,
+   "lon": -8.768
+  }
  },
  {
   "id": "junior-worlds-470-2026",
@@ -193,7 +229,13 @@
    "en": "Gdynia (Poland), 11–17 Jul 2026, part of Gdynia Sailing Days. 200 net points."
   },
   "source_name": "470 Class",
-  "source_url": "https://2026juniorworlds.470.org/en/default/races/race-resultsall"
+  "source_url": "https://2026juniorworlds.470.org/en/default/races/race-resultsall",
+  "loc": {
+   "es": "Gdynia (Polonia)",
+   "en": "Gdynia (Poland)",
+   "lat": 54.5189,
+   "lon": 18.5476
+  }
  },
  {
   "id": "snipe-worlds-2024",
@@ -214,7 +256,13 @@
    "en": "Miami, Florida. 168 points in the final standings."
   },
   "source_name": "NETVela",
-  "source_url": "https://netvela.com.br/competicoes_sub_edicoes_results.php?ca=0517&idx=9015"
+  "source_url": "https://netvela.com.br/competicoes_sub_edicoes_results.php?ca=0517&idx=9015",
+  "loc": {
+   "es": "Miami, Florida (EE. UU.)",
+   "en": "Miami, Florida (USA)",
+   "lat": 25.727,
+   "lon": -80.236
+  }
  },
  {
   "id": "snipe-socv-2023",
@@ -296,7 +344,13 @@
    "en": "El Balís, Sant Andreu de Llavaneres. Ended 2 May 2021."
   },
   "source_name": "elDiario.es (ACAN)",
-  "source_url": "https://www.eldiario.es/canariasahora/Deportes/nauticos/equipo-lodos-bello-gana-copa-espana-420_1_7892634.html"
+  "source_url": "https://www.eldiario.es/canariasahora/Deportes/nauticos/equipo-lodos-bello-gana-copa-espana-420_1_7892634.html",
+  "loc": {
+   "es": "El Balís, Sant Andreu de Llavaneres (Barcelona)",
+   "en": "El Balís, Sant Andreu de Llavaneres (Spain)",
+   "lat": 41.559,
+   "lon": 2.502
+  }
  },
  {
   "id": "420-naviera-armas",

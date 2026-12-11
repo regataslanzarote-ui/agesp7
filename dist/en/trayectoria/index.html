@@ -25,8 +25,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/theme.js?v=20261210f"></script>
-<link rel="stylesheet" href="/style.css?v=20261210f">
+<script src="/theme.js?v=20261211b"></script>
+<link rel="stylesheet" href="/style.css?v=20261211b">
 </head>
 <body class="page">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="logo-white-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -1.2 -1.2 -1.2 0 3.4"/></filter><filter id="logo-black-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.2 1.2 1.2 0 -0.2"/></filter></defs></svg>
@@ -47,6 +47,20 @@
  <div class="btn-row"><a class="btn" href="/en/palmares/">Results</a><a class="btn navy" href="/en/regatas/">Regattas</a></div></div>
 </div></section>
 
+<section class="block alt" id="mapa"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">Regatta map</span><h2>Where we have raced</h2></div>
+ <p class="muted small">9 of 16 results have their venue documented in the source; the rest are not placed on the map.</p></div>
+ <div class="map-wrap">
+  <div id="regatta-map" class="regatta-map" role="region" aria-label="Interactive regatta map" data-lang="en"></div>
+  <div class="map-side"><div class="map-zoom"><button type="button" class="filter" data-zoom="all" aria-pressed="true">All</button><button type="button" class="filter" data-zoom="canarias" aria-pressed="false">Canaries</button><button type="button" class="filter" data-zoom="europa" aria-pressed="false">Europe</button></div>
+  <ol class="map-list"><li><button type="button" class="map-place" data-i="0"><strong>Calpe (Alicante, Spain)</strong><span>2 results</span></button></li><li><button type="button" class="map-place" data-i="1"><strong>Vilamoura (Portugal)</strong><span>1 result</span></button></li><li><button type="button" class="map-place" data-i="2"><strong>Vilagarcía de Arousa (Spain)</strong><span>1 result</span></button></li><li><button type="button" class="map-place" data-i="3"><strong>Gdynia (Poland)</strong><span>1 result</span></button></li><li><button type="button" class="map-place" data-i="4"><strong>Arrecife (Lanzarote)</strong><span>1 result</span></button></li><li><button type="button" class="map-place" data-i="5"><strong>Miami, Florida (USA)</strong><span>1 result</span></button></li><li><button type="button" class="map-place" data-i="6"><strong>El Balís, Sant Andreu de Llavaneres (Spain)</strong><span>1 result</span></button></li><li><button type="button" class="map-place" data-i="7"><strong>Puerto del Rosario (Fuerteventura)</strong><span>1 result</span></button></li></ol>
+  <p class="small"><a href="/en/palmares/">See all results →</a></p></div>
+ </div>
+ <script type="application/json" id="regatta-data">[{"name": "Calpe (Alicante, Spain)", "lat": 38.6389, "lon": 0.0726, "items": [{"t": "2026 · Cruceros · Spanish Keelboat Championship", "c": "Bronze with Antigua Craiova (RCNA)", "w": "Gabriel"}, {"t": "2025 · Match Race · Spanish Match Race Championship", "c": "Spanish champion with his crew", "w": "Gabriel"}]}, {"name": "Vilamoura (Portugal)", "lat": 37.0745, "lon": -8.117, "items": [{"t": "2026 · 470 Mixto · 9th Portugal Grand Prix · Round 1 (Vilamoura)", "c": "41st of 42 · U22 category", "w": "Together"}]}, {"name": "Vilagarcía de Arousa (Spain)", "lat": 42.596, "lon": -8.768, "items": [{"t": "2026 · 470 Mixto · Spanish Mixed 470 Championship", "c": "2nd U24 · 4th overall", "w": "Together"}]}, {"name": "Gdynia (Poland)", "lat": 54.5189, "lon": 18.5476, "items": [{"t": "2026 · 470 Mixto · 470 Junior World Championship", "c": "47th · 55 teams from 18 nations", "w": "Together"}]}, {"name": "Arrecife (Lanzarote)", "lat": 28.9631, "lon": -13.5477, "items": [{"t": "2025 · Vela latina · barquillos 5 m · 34th Canary Islands lateen-boat Championship", "c": "Canary Islands champion with El Romerito", "w": "Gabriel"}]}, {"name": "Miami, Florida (USA)", "lat": 25.727, "lon": -80.236, "items": [{"t": "2024 · Snipe · Snipe Junior World Championship", "c": "24th of 46 crews", "w": "Together"}]}, {"name": "El Balís, Sant Andreu de Llavaneres (Spain)", "lat": 41.559, "lon": 2.502, "items": [{"t": "2021 · 420 · Spanish 420 Cup", "c": "2nd mixed U19", "w": "Together"}]}, {"name": "Puerto del Rosario (Fuerteventura)", "lat": 28.4996, "lon": -13.8573, "items": [{"t": "2018 · Optimist · Fuerteventura Island Championship", "c": "Overall and women's champion", "w": "Andrea"}]}]</script>
+ <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+ <script src="/vendor/leaflet/leaflet.js" defer></script>
+</div></section>
+
 </main>
 <footer class="site-footer">
  <div class="wrap">
@@ -58,6 +72,6 @@
  </div>
 </footer>
 <nav class="mobile-bar" aria-label="Quick links"><a href="/en/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></a><a href="/en/regatas/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 22V3M5 4h12l-2 4 2 4H5"/></svg><span>Regattas</span></a><a href="/en/palmares/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg><span>Results</span></a><a href="/en/patrocinio/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 11l4-4 3 3 5-5M3 13l5 5 3-1 5 4 5-5-4-4"/></svg><span>Sponsorship</span></a></nav>
-<script src="/app.js?v=20261210f" defer></script>
+<script src="/app.js?v=20261211b" defer></script>
 </body>
 </html>

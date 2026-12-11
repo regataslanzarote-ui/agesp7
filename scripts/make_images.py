@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = ROOT / "dist" / "assets"
 W = A / "w"
 W.mkdir(parents=True, exist_ok=True)
-LOGOS = {"cabildo.jpg", "teguise-logo.png", "cact-logo.png", "rcna-logo.png", "asailor-logo.png", "dossier-patrocinio-portada.jpg"}
+LOGOS = {"cabildo.jpg", "teguise-logo.png", "cact-logo.png", "rcna-logo.png", "asailor-logo.png", "dossier-patrocinio-portada.jpg", "inoxnaval-logo.png", "msails-logo.png", "hobbyarte-logo.png"}
 PHOTO_EXT = {".jpg", ".jpeg", ".webp", ".png"}
 
 

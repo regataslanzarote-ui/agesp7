@@ -100,3 +100,38 @@
     });
   }
 })();
+
+/* Mapa de regatas (Leaflet) */
+(function(){
+  var el=document.getElementById('regatta-map'); if(!el) return;
+  function init(){
+    if(!window.L){ return setTimeout(init,150); }
+    var EN=el.getAttribute('data-lang')==='en';
+    var data=JSON.parse(document.getElementById('regatta-data').textContent);
+    var map=L.map(el,{scrollWheelZoom:false,worldCopyJump:true,attributionControl:true});
+    var urls={light:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',dark:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'};
+    var attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    var layer=null;
+    function setTiles(){ var d=document.documentElement.getAttribute('data-theme')==='dark'; if(layer) map.removeLayer(layer); layer=L.tileLayer(d?urls.dark:urls.light,{attribution:attr,subdomains:'abcd',maxZoom:18}).addTo(map); }
+    setTiles();
+    new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    var esc=function(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; };
+    var markers=data.map(function(g){
+      var n=g.items.length;
+      var icon=L.divIcon({className:'map-pin',html:'<span>'+n+'</span>',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16]});
+      var html='<div class="map-pop"><strong>'+esc(g.name)+'</strong><ul>'+g.items.map(function(it){ return '<li><b>'+esc(it.c)+'</b><br>'+esc(it.t)+' <em>'+esc(it.w)+'</em></li>'; }).join('')+'</ul></div>';
+      return L.marker([g.lat,g.lon],{icon:icon,title:g.name,keyboard:true}).addTo(map).bindPopup(html,{maxWidth:280});
+    });
+    var all=L.latLngBounds(data.map(function(g){return [g.lat,g.lon];}));
+    var views={all:all.pad(0.15),canarias:L.latLngBounds([[27.6,-15.9],[29.4,-13.2]]),europa:L.latLngBounds([[35.5,-10.5],[56,20]])};
+    map.fitBounds(views.all);
+    [].slice.call(document.querySelectorAll('[data-zoom]')).forEach(function(b,_,arr){
+      b.addEventListener('click',function(){ arr.forEach(function(x){x.setAttribute('aria-pressed',x===b);}); map.flyToBounds(views[b.getAttribute('data-zoom')],{duration:.8}); });
+    });
+    [].slice.call(document.querySelectorAll('.map-place')).forEach(function(b){
+      b.addEventListener('click',function(){ var m=markers[+b.getAttribute('data-i')]; map.flyTo(m.getLatLng(),Math.max(map.getZoom(),7),{duration:.8}); setTimeout(function(){m.openPopup();},850); el.scrollIntoView({behavior:'smooth',block:'nearest'}); });
+    });
+    setTimeout(function(){ map.invalidateSize(); },300);
+  }
+  if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(e){ if(e[0].isIntersecting){ io.disconnect(); init(); } },{rootMargin:'200px'}); io.observe(el); } else init();
+})();

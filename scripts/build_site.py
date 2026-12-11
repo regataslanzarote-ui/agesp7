@@ -6,7 +6,7 @@ import json, html, os, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261210f"
+V = "20261211b"
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
 
@@ -33,6 +33,9 @@ SPONSORS = [
     ("Ayuntamiento de Teguise", "https://teguise.es/", "/assets/teguise-logo.png", ""),
     ("CACT Lanzarote", "https://cactlanzarote.com/", "/assets/cact-logo.svg", ""),
     ("Real Club Náutico de Arrecife", "https://rcna.es/", "/assets/rcna-logo.png", ""),
+    ("Inox Naval Lanzarote", "https://www.instagram.com/inoxnavallanzarote/", "/assets/inoxnaval-logo.png", ""),
+    ("M Sails Lanzarote", "https://www.instagram.com/msails_lanzarote/", "/assets/msails-logo.png", ""),
+    ("Hobby Arte Lanzarote", "https://www.instagram.com/hobbyartelz/", "/assets/hobbyarte-logo.png", "key-white"),
 ]
 PDF_CARD = {"es": "/descargas/tarjeta-presentacion-ag-esp7.pdf", "en": "/descargas/presentation-card-ag-esp7-en.pdf"}
 PDF_DOSSIER = "/descargas/dossier-patrocinio-ag-esp7.pdf?v=" + V
@@ -205,6 +208,36 @@ GALLERY = [
     ("otras", "/assets/vela-latina-romerito-equipo.jpg", {"es": "Tripulación y equipo de El Romerito junto al barquillo", "en": "El Romerito's crew and team next to the boat"}, {"es": "Vela latina · El equipo de El Romerito junto al barco", "en": "Lateen sail · The El Romerito team with the boat"}, "Archivo AG ESP7"),
 ]
 
+
+def map_section(lang):
+    import json as _json
+    groups = {}
+    for r in sorted_results():
+        if "loc" not in r: continue
+        k = (r["loc"]["lat"], r["loc"]["lon"])
+        g = groups.setdefault(k, {"name": r["loc"][lang], "lat": k[0], "lon": k[1], "items": []})
+        yr = str(r["year"]) if r["year"] else ""
+        who = {"andrea": "Andrea", "gabriel": "Gabriel", "juntos": L(lang, "Juntos", "Together")}[r["who"]]
+        g["items"].append({"t": f'{yr} · {r["class"]} · {r["title"][lang]}', "c": r["category"][lang], "w": who})
+    data = list(groups.values())
+    n_loc = sum(1 for r in RESULTS if "loc" in r)
+    lis = "".join(f'<li><button type="button" class="map-place" data-i="{i}"><strong>{e(g["name"])}</strong><span>{len(g["items"])} {L(lang, "resultado" if len(g["items"]) == 1 else "resultados", "result" if len(g["items"]) == 1 else "results")}</span></button></li>' for i, g in enumerate(data))
+    return f"""
+<section class="block alt" id="mapa"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Mapa de regatas', 'Regatta map')}</span><h2>{L(lang, 'Por dónde hemos navegado', 'Where we have raced')}</h2></div>
+ <p class="muted small">{L(lang, f'{n_loc} de {len(RESULTS)} resultados tienen el lugar documentado en su fuente; el resto no se sitúa en el mapa.', f'{n_loc} of {len(RESULTS)} results have their venue documented in the source; the rest are not placed on the map.')}</p></div>
+ <div class="map-wrap">
+  <div id="regatta-map" class="regatta-map" role="region" aria-label="{L(lang, 'Mapa interactivo de regatas', 'Interactive regatta map')}" data-lang="{lang}"></div>
+  <div class="map-side"><div class="map-zoom"><button type="button" class="filter" data-zoom="all" aria-pressed="true">{L(lang, 'Todo', 'All')}</button><button type="button" class="filter" data-zoom="canarias" aria-pressed="false">{L(lang, 'Canarias', 'Canaries')}</button><button type="button" class="filter" data-zoom="europa" aria-pressed="false">{L(lang, 'Europa', 'Europe')}</button></div>
+  <ol class="map-list">{lis}</ol>
+  <p class="small"><a href="{url(lang, 'palmares/')}">{L(lang, 'Ver el palmarés completo', 'See all results')} →</a></p></div>
+ </div>
+ <script type="application/json" id="regatta-data">{_json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>
+ <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+ <script src="/vendor/leaflet/leaflet.js" defer></script>
+</div></section>
+"""
+
 def news_items(lang):
     return [
         ("29/11/2026", L(lang, "En Vilamoura, con la élite olímpica del 470 Mixto", "In Vilamoura, among the Mixed 470 Olympic elite"),
@@ -333,7 +366,7 @@ def build(lang):
  <div class="card"><h2>{L(lang, 'Clases navegadas', 'Classes sailed')}</h2><ul><li><strong>Optimist</strong> — {L(lang, 'etapa individual de Andrea', "Andrea's solo stage")}</li><li><strong>420</strong> — {L(lang, 'primera etapa juntos', 'first stage together')}</li><li><strong>Snipe</strong> — {L(lang, 'Semana Olímpica Canaria y Mundial juvenil', 'Canary Olympic Week and Junior Worlds')}</li><li><strong>470 Mixto</strong> — {L(lang, 'clase olímpica actual', 'current Olympic class')}</li><li><strong>Match Race, vela latina, cruceros</strong> — {L(lang, 'Gabriel con otras tripulaciones', 'Gabriel with other crews')}</li></ul>
  <div class="btn-row"><a class="btn" href="{url(lang, 'palmares/')}">{NAV[lang][4]}</a><a class="btn navy" href="{url(lang, 'regatas/')}">{NAV[lang][3]}</a></div></div>
 </div></section>
-""")
+"""+map_section(lang))
 
     # ---------- REGATAS ----------
     hist = [r for r in sorted_results() if r["who"] == "juntos"]
@@ -345,7 +378,7 @@ def build(lang):
   <p><strong>Vilagarcía de Arousa · {L(lang, '30 de octubre – 1 de noviembre de 2026', '30 October – 1 November 2026')}</strong></p>
   <p>{L(lang, 'Nueve mangas con muy buenas condiciones de mar y viento. Andrea y Gabriel terminaron con 31 puntos: <strong>4.º en la general absoluta</strong> y <strong>subcampeones de España sub-24</strong>, con el apoyo de CACT Lanzarote.', 'Nine races in great wind and sea conditions. Andrea and Gabriel finished on 31 points: <strong>4th overall</strong> and <strong>Spanish U24 runners-up</strong>, supported by CACT Lanzarote.')}</p>
   <div class="btn-row"><a class="btn" href="https://escora.rfgvela.es/results/semana-olimpica-galicia" rel="noopener">{L(lang, 'Clasificación oficial', 'Official results')} ↗</a><a class="btn navy" href="{url(lang, 'actualidad/')}">{L(lang, 'Crónicas', 'Reports')}</a></div></article>
- <article class="card"><span class="eyebrow">{L(lang, 'Próximas regatas', 'Upcoming regattas')}</span><h2>{L(lang, 'Calendario', 'Calendar')}</h2><p>{L(lang, 'Todavía no hay participaciones confirmadas publicadas. Las añadiremos aquí en cuanto se confirmen.', 'No confirmed entries have been published yet. We will add them here as soon as they are confirmed.')}</p><p class="small">{L(lang, 'Última regata internacional: 9.º Portugal Grand Prix, Vilamoura (26–29 nov 2026).', 'Latest international regatta: 9th Portugal Grand Prix, Vilamoura (26–29 Nov 2026).')} <a href="https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en" rel="noopener">{L(lang, 'Clasificación', 'Results')} ↗</a></p><p><a href="{IG}">{L(lang, 'Síguenos en Instagram', 'Follow us on Instagram')} @ag_esp7</a></p></article>
+ <article class="card"><span class="eyebrow">{L(lang, 'Próximas regatas', 'Upcoming regattas')}</span><h2>{L(lang, 'Calendario', 'Calendar')}</h2><p>{L(lang, 'Todavía no hay participaciones confirmadas publicadas. Las añadiremos aquí en cuanto se confirmen.', 'No confirmed entries have been published yet. We will add them here as soon as they are confirmed.')}</p><p class="small">{L(lang, 'Última regata internacional: 9.º Portugal Grand Prix, Vilamoura (26–29 nov 2026).', 'Latest international regatta: 9th Portugal Grand Prix, Vilamoura (26–29 Nov 2026).')} <a href="https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en" rel="noopener">{L(lang, 'Clasificación', 'Results')} ↗</a></p><p><a href="{IG}">{L(lang, 'Síguenos en Instagram', 'Follow us on Instagram')} @ag_esp7</a></p><p><a class="btn navy" href="{url(lang, 'trayectoria/')}#mapa">{L(lang, 'Ver el mapa de regatas', 'See the regatta map')}</a></p></article>
 </div></section>
 <section class="block alt"><div class="wrap"><h2>{L(lang, 'Regatas anteriores juntos', 'Previous regattas together')}</h2><div class="results">{''.join(result_card(lang, r) for r in hist)}</div></div></section>
 """)
