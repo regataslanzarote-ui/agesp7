@@ -596,8 +596,8 @@ html[data-theme="dark"] .ch-res strong{color:#fff}
 .side-note{border-left:4px solid var(--coral)}
 .side-note h3{margin:.2rem 0 .3rem}
 .season-map{height:440px;border-radius:16px;overflow:hidden}
-.leaflet-div-icon.season-pin{background:var(--red);color:#fff;border:2px solid #fff;border-radius:50%;display:grid!important;place-items:center;font-weight:800;font-family:var(--font-display);box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.leaflet-div-icon.season-pin.home{background:var(--navy)}
+.leaflet-marker-icon.season-pin{background:var(--red);color:#fff;border:2px solid #fff;border-radius:50%;display:grid!important;place-items:center;font-weight:800;font-family:var(--font-display);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.leaflet-marker-icon.season-pin.home{background:var(--navy)}
 .season-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
 .season-strip figure{margin:0;border-radius:14px;overflow:hidden;position:relative}
 .season-strip img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
