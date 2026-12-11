@@ -6,7 +6,7 @@ import json, html, os, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261211e"
+V = "20261211f"
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
 

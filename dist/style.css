@@ -603,3 +603,4 @@ html[data-theme="dark"] .ch-res strong{color:#fff}
 .season-strip img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
 .season-strip figcaption{position:absolute;right:.5rem;bottom:.5rem;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;padding:.15em .5em;border-radius:4px}
 @media (max-width:600px){.chapter{grid-template-columns:1fr;gap:.4rem;padding:1.2rem}.ch-num{font-size:2.4rem}.season-map{height:340px}}
+html[data-theme="dark"] .regatta-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}

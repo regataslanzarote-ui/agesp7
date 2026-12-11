@@ -109,10 +109,10 @@
     var EN=el.getAttribute('data-lang')==='en';
     var data=JSON.parse(document.getElementById('regatta-data').textContent);
     var map=L.map(el,{scrollWheelZoom:false,worldCopyJump:true,attributionControl:true});
-    var urls={light:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',dark:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'};
-    var attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    var urls={light:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',dark:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'};
+    var attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
     var layer=null;
-    function setTiles(){ var d=document.documentElement.getAttribute('data-theme')==='dark'; if(layer) map.removeLayer(layer); layer=L.tileLayer(d?urls.dark:urls.light,{attribution:attr,subdomains:'abcd',maxZoom:18}).addTo(map); }
+    function setTiles(){ var d=document.documentElement.getAttribute('data-theme')==='dark'; if(layer) map.removeLayer(layer); layer=L.tileLayer(d?urls.dark:urls.light,{attribution:attr,maxZoom:19}).addTo(map); }
     setTiles();
     new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     var esc=function(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; };
@@ -131,7 +131,7 @@
     [].slice.call(document.querySelectorAll('.map-place')).forEach(function(b){
       b.addEventListener('click',function(){ var m=markers[+b.getAttribute('data-i')]; map.flyTo(m.getLatLng(),Math.max(map.getZoom(),7),{duration:.8}); setTimeout(function(){m.openPopup();},850); el.scrollIntoView({behavior:'smooth',block:'nearest'}); });
     });
-    setTimeout(function(){ map.invalidateSize(); },300);
+    setTimeout(function(){ map.invalidateSize(); map.fitBounds(views.all); },300);
   }
   if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(e){ if(e[0].isIntersecting){ io.disconnect(); init(); } },{rootMargin:'200px'}); io.observe(el); } else init();
 })();
@@ -170,10 +170,10 @@
     if(!window.L){ return setTimeout(init,150); }
     var pins=JSON.parse(document.getElementById('season-data').textContent);
     var map=L.map(el,{scrollWheelZoom:false,attributionControl:true});
-    var urls={light:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',dark:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'};
-    var attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    var urls={light:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',dark:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'};
+    var attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
     var layer=null;
-    function setTiles(){ var d=document.documentElement.getAttribute('data-theme')==='dark'; if(layer) map.removeLayer(layer); layer=L.tileLayer(d?urls.dark:urls.light,{attribution:attr,subdomains:'abcd',maxZoom:18}).addTo(map); }
+    function setTiles(){ var d=document.documentElement.getAttribute('data-theme')==='dark'; if(layer) map.removeLayer(layer); layer=L.tileLayer(d?urls.dark:urls.light,{attribution:attr,maxZoom:19}).addTo(map); }
     setTiles(); new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     var home=pins[0], pts=[];
     pins.forEach(function(p){
@@ -183,8 +183,10 @@
       var m=document.createElement('div'); m.innerHTML='<strong></strong><br><span></span>'; m.querySelector('strong').textContent=p.name; m.querySelector('span').textContent=p.t;
       L.marker(ll,{icon:icon,title:p.name,keyboard:true}).addTo(map).bindPopup(m);
     });
-    map.fitBounds(L.latLngBounds(pts),{padding:[30,30]});
-    setTimeout(function(){ map.invalidateSize(); },300);
+    var bounds=L.latLngBounds(pts), fitted=false;
+    function fit(){ if(el.clientWidth>0&&el.clientHeight>0){ map.invalidateSize(); map.fitBounds(bounds,{padding:[40,40]}); fitted=true; } }
+    fit(); setTimeout(fit,300);
+    if(window.ResizeObserver){ new ResizeObserver(function(){ if(!fitted) fit(); else map.invalidateSize(); }).observe(el); }
   }
   init();
 })();
