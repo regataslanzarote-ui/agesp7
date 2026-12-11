@@ -95,7 +95,15 @@ def page(lang, slug, title, desc, body, home=False):
 <link rel="alternate" hreflang="x-default" href="https://agesp7.es{url('es', slug)}">
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="https://agesp7.es/assets/sailing.jpg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AG ESP7">
+<meta property="og:url" content="https://agesp7.es{url(lang, slug)}">
+<meta property="og:image" content="https://agesp7.es/assets/og-{lang}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{L(lang, 'AG ESP7 · Una isla. Un equipo. Todo por navegar.', 'AG ESP7 · One island. One team. So much ahead.')}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://agesp7.es/assets/og-{lang}.jpg">
 <meta property="og:locale" content="{L(lang, 'es_ES', 'en_GB')}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -465,14 +473,53 @@ def build(lang):
 """)
     return out
 
+
+import re as _re
+_WDIR = DIST / "assets" / "w"
+
+def _var(path, w):
+    stem = pathlib.Path(path).stem
+    p = _WDIR / f"{stem}-{w}.webp"
+    return f"/assets/w/{stem}-{w}.webp" if p.exists() else None
+
+def optimize_images(html_text):
+    def img(m):
+        tag = m.group(0)
+        src = m.group(1)
+        v8, v16 = _var(src, 800), _var(src, 1600)
+        if not (v8 and v16) or "srcset=" in tag:
+            return tag
+        sizes = "100vw" if "hero-bg" in tag else "(max-width: 760px) 100vw, 50vw"
+        tag = tag.replace(f'data-full="{src}"', f'data-full="{v16}"')
+        return tag.replace(f'src="{src}"', f'src="{v16}" srcset="{v8} 800w, {v16} 1600w" sizes="{sizes}"', 1)
+    html_text = _re.sub(r'<img[^>]*?src="(/assets/[^"/]+\.(?:jpg|jpeg|webp|png))"[^>]*>', img, html_text)
+    def bg(m):
+        v = _var(m.group(1), 1600)
+        return f"url('{v}')" if v else m.group(0)
+    return _re.sub(r"url\('(/assets/[^'/]+\.(?:jpg|jpeg|webp|png))'\)", bg, html_text)
+
+def write_sitemap():
+    import datetime
+    today = datetime.date.today().isoformat()
+    rows = []
+    for slug in PAGES:
+        for lang in ("es", "en"):
+            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="https://agesp7.es{url(l, slug)}"/>' for l in ("es", "en"))
+            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="https://agesp7.es{url("es", slug)}"/>'
+            pr = "1.0" if slug == "" else "0.8"
+            rows.append(f"<url><loc>https://agesp7.es{url(lang, slug)}</loc><lastmod>{today}</lastmod><priority>{pr}</priority>{alts}</url>")
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://agesp7.es/sitemap.xml\n", encoding="utf-8")
+
 def main():
     for lang in ("es", "en"):
         for slug, content in build(lang).items():
             p = DIST / (("en/" if lang == "en" else "") + slug) / "index.html"
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(content, encoding="utf-8")
+            p.write_text(optimize_images(content), encoding="utf-8")
     (DIST / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#d52d40"/><path d="M32 10v36M32 12l14 26H32M30 16L18 38h12M12 46h40l-4 6H16z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>', encoding="utf-8")
     (DIST / "404.html").write_text('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AG ESP7</title><link rel="stylesheet" href="/style.css"><body style="display:grid;place-items:center;min-height:100vh;text-align:center"><div><h1>404</h1><p>Página no encontrada · Page not found</p><a class="btn" href="/">agesp7.es</a></div></body></html>', encoding="utf-8")
+    write_sitemap()
     (DIST / "CNAME").write_text("agesp7.es\n")
     (DIST / ".nojekyll").write_text("")
     print("OK", sum(1 for _ in DIST.rglob("index.html")), "páginas")

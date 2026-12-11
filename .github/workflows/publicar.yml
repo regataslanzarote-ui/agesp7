@@ -21,6 +21,8 @@ jobs:
       - run: pip install reportlab cairosvg pillow
       - name: Descargar fotos y logotipos originales
         run: python scripts/fetch_assets.py
+      - name: Fotos ligeras e imagen de vista previa
+        run: python scripts/make_images.py
       - name: Generar páginas
         run: python scripts/build_site.py
       - name: Generar PDF
