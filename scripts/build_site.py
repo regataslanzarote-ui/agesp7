@@ -6,7 +6,7 @@ import json, html, os, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261211d"
+V = "20261211e"
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
 
@@ -132,7 +132,7 @@ def page(lang, slug, title, desc, body, home=False, nav_slug=None):
  <div class="wrap">
   <div class="f-brand"><a class="brand" href="{url(lang, '')}"><span class="brand-mark">{ICONS['sail']}</span><span><strong>AG <em>ESP7</em></strong><small>470 SAILING TEAM · LANZAROTE</small></span></a><p>Andrea Stinga · Gabriel Gallego<br>{L(lang, 'Club de referencia', 'Home club')}: <a href="https://rcna.es/">Real Club Náutico de Arrecife</a></p><p class="coords">28° 57′ N · 13° 32′ W</p></div>
   <div><strong>{L(lang, 'Síguenos', 'Follow us')}</strong><a href="{IG}">Instagram @ag_esp7</a><a href="{FB_A}">Facebook Andrea</a><a href="{FB_G}">Facebook Gabriel</a></div>
-  <div><strong>{L(lang, 'Explora', 'Explore')}</strong><a href="{url(lang, 'palmares/')}">{NAV[lang][4]}</a><a href="{url(lang, 'regatas/')}">{NAV[lang][3]}</a><a href="{url(lang, 'galeria/')}">{NAV[lang][6]}</a><a href="{url(lang, 'calendario/')}">{L(lang, 'Calendario 2027', '2027 calendar')}</a></div>
+  <div><strong>{L(lang, 'Explora', 'Explore')}</strong><a href="{url(lang, 'palmares/')}">{NAV[lang][4]}</a><a href="{url(lang, 'regatas/')}">{NAV[lang][3]}</a><a href="{url(lang, 'galeria/')}">{NAV[lang][6]}</a><a href="{url(lang, 'temporada-2026/')}">{L(lang, 'Temporada 2026', '2026 season')}</a><a href="{url(lang, 'calendario/')}">{L(lang, 'Calendario 2027', '2027 calendar')}</a></div>
   <div><strong>{L(lang, 'Colabora', 'Support us')}</strong><a href="{url(lang, 'patrocinio/')}">{L(lang, 'Propuestas de patrocinio', 'Sponsorship proposals')}</a><a href="{url(lang, 'presentacion/')}">{L(lang, 'Presentación y dossier', 'Presentation and dossier')}</a><a href="{url(lang, 'prensa/')}">{L(lang, 'Kit de prensa', 'Press kit')}</a></div>
   <p class="copy">© 2026 AG ESP7. {L(lang, 'Fotografías y logotipos pertenecen a sus autores y titulares; créditos indicados en cada imagen.', 'Photos and logos belong to their authors and owners; credits shown with each image.')}</p>
  </div>
@@ -359,7 +359,7 @@ def news_items(lang):
 # ---------------- Calendario 2027 y kit de prensa ----------------
 CAL = json.loads((ROOT / "data" / "calendar.json").read_text(encoding="utf-8"))
 PRESS = json.loads((ROOT / "data" / "press.json").read_text(encoding="utf-8"))
-EXTRA = ["calendario/", "prensa/"]
+EXTRA = ["calendario/", "prensa/", "temporada-2026/"]
 ICS_URL = "/descargas/calendario-470-2027.ics"
 MONTHS = {"es": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
           "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}
@@ -565,6 +565,103 @@ def press_page(lang):
 </div></section>
 """)
 
+# ---------------- Resumen de la temporada 2026 ----------------
+HOME_LL = (28.963, -13.548)  # Arrecife
+
+
+def _km(a, b):
+    import math
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return round(6371 * 2 * math.asin(math.sqrt(h)) / 10) * 10
+
+
+def _fmt(n, lang):
+    s = f"{n:,}"
+    return s.replace(",", ".") if lang == "es" else s
+
+
+def season_page(lang):
+    import json as _json
+    order = ["mundial-juvenil-470-2026", "campeonato-espana-470-2026", "portugal-grand-prix-vilamoura-2026"]
+    evs = [next(ev for ev in EVENTS if ev["slug"] == s) for s in order]
+    rs = {r["id"]: r for r in RESULTS}
+    n_races = sum(len(ev["races"]) for ev in evs)
+    thirds = sum(1 for ev in evs for _, v in ev["races"] if _num(v) == 3)
+    countries = L(lang, "Polonia, España y Portugal", "Poland, Spain and Portugal")
+    month = {"mundial-juvenil-470-2026": L(lang, "Julio", "July"), "campeonato-espana-470-2026": L(lang, "Octubre – noviembre", "October – November"), "portugal-grand-prix-vilamoura-2026": L(lang, "Noviembre", "November")}
+    story = {
+        "mundial-juvenil-470-2026": L(lang, "El gran campeonato internacional del verano: el Mundial Juvenil de 470, en aguas del Báltico, frente a 55 equipos de 18 países. Doce mangas entre fase de clasificación, final y Medal Series.",
+                                          "The big international championship of the summer: the 470 Junior Worlds on the Baltic, against 55 teams from 18 nations. Twelve races across qualifying, final series and Medal Series."),
+        "campeonato-espana-470-2026": L(lang, "Nueve mangas en la ría de Arousa con muy buenas condiciones. Cinco de ellas terminaron en tercera posición y el resultado final fue el mejor del año: subcampeones de España sub-24 y cuartos de la general absoluta, con el apoyo de CACT Lanzarote.",
+                                            "Nine races in the Arousa estuary in great conditions. Five of them ended in third place, and the final result was the best of the year: Spanish U24 runners-up and fourth overall, supported by CACT Lanzarote."),
+        "portugal-grand-prix-vilamoura-2026": L(lang, "Cierre de temporada en el Algarve, en la primera ronda del circuito de Vilamoura, con 42 barcos de nivel olímpico. Su mejor manga fue la sexta, en el puesto 26.",
+                                                    "Season finale in the Algarve, at Round 1 of the Vilamoura series, among 42 Olympic-level boats. Their best race was the sixth, in 26th place."),
+    }
+    chapters, pins = [], [{"name": "Lanzarote", "lat": HOME_LL[0], "lon": HOME_LL[1], "home": True, "t": L(lang, "Casa · Real Club Náutico de Arrecife", "Home · Real Club Náutico de Arrecife")}]
+    for i, ev in enumerate(evs, 1):
+        r = rs[ev["result_id"]]
+        loc = r["loc"]
+        km = _km(HOME_LL, (loc["lat"], loc["lon"]))
+        fleet = ev["fleet"]
+        bars = "".join(f'<li class="{"disc" if v.startswith("(") else ""}"><span style="--h:{max(8, round((fleet - _num(v) + 1) / fleet * 100))}%"></span></li>' for _, v in ev["races"])
+        best = min(_num(v) for _, v in ev["races"] if not v.startswith("("))
+        pins.append({"name": loc[lang], "lat": loc["lat"], "lon": loc["lon"], "n": i, "t": f'{ev["name"][lang]} · {r["category"][lang]}'})
+        chapters.append(f"""
+<article class="chapter">
+ <div class="ch-num" aria-hidden="true">{i:02d}</div>
+ <div class="ch-body">
+  <span class="eyebrow">{month[ev["slug"]]} · {e(loc[lang])}</span>
+  <h3>{e(ev["name"][lang])}</h3>
+  <p class="ch-res"><strong>{r["place"]}<sup>º</sup></strong> <span>{e(r["category"][lang])}</span></p>
+  <p>{e(story[ev["slug"]])}</p>
+  <ul class="ch-facts"><li><b>{len(ev["races"])}</b> {L(lang, "mangas", "races")}</li><li><b>{best}º</b> {L(lang, "mejor manga", "best race")}</li><li><b>{fleet}</b> {L(lang, "barcos", "boats")}</li><li><b>{_fmt(km, lang)} km</b> {L(lang, "desde Lanzarote, en línea recta", "from Lanzarote, as the crow flies")}</li></ul>
+  <ol class="mini-bars" aria-label="{L(lang, 'Puesto en cada manga; más alta, mejor', 'Place in each race; taller is better')}">{bars}</ol>
+  <a class="btn navy btn-sm" href="{ev_url(lang, ev)}">{L(lang, "Ver la ficha completa", "See the full report")} →</a>
+ </div>
+</article>""")
+    cr = rs["cruceros-2026"]
+    ce_photos = next(ev for ev in EVENTS if ev["slug"] == "campeonato-espana-470-2026")["photos"][:3]
+    gal = {g[1]: g for g in GALLERY}
+    strip = "".join(f'<figure><img src="{p}" alt="{e(gal[p][2][lang])}" loading="lazy"><figcaption>{L(lang, "Foto", "Photo")}: {e(gal[p][4])}</figcaption></figure>' for p in ce_photos if p in gal)
+    share_txt = L(lang, "Así fue la temporada 2026 de AG ESP7, Andrea Stinga y Gabriel Gallego en 470 Mixto", "AG ESP7's 2026 season: Andrea Stinga and Gabriel Gallego in the Mixed 470")
+    body = page_hero(lang, L(lang, "Temporada 2026", "2026 season"), L(lang, "Así fue nuestro 2026", "Our 2026 season"),
+                     L(lang, "Tres regatas de 470 Mixto en tres países, del Báltico al Algarve, y un subcampeonato de España sub-24.", "Three Mixed 470 regattas in three countries, from the Baltic to the Algarve, and a Spanish U24 runners-up finish."), "/assets/sailing.jpg") + f"""
+<section class="stats" aria-label="{L(lang, 'La temporada en cifras', 'The season in numbers')}"><div class="wrap">
+ <div class="stat"><strong>{len(evs)}</strong><span>{L(lang, 'regatas de 470 Mixto juntos', 'Mixed 470 regattas together')}</span></div>
+ <div class="stat"><strong>3</strong><span>{L(lang, 'países', 'countries')}: {countries}</span></div>
+ <div class="stat"><strong>{n_races}</strong><span>{L(lang, 'mangas navegadas', 'races sailed')}</span></div>
+ <div class="stat"><strong>{thirds}</strong><span>{L(lang, 'mangas terminadas en 3.ª posición', 'races finished in 3rd place')}</span></div>
+</div></section>
+<section class="block"><div class="wrap season">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Capítulo a capítulo', 'Chapter by chapter')}</span><h2>{L(lang, 'La temporada', 'The season')}</h2></div><p class="muted small">{L(lang, 'Las barras muestran el puesto en cada manga: cuanto más alta, mejor. En gris, la manga descartada.', 'Bars show the place in each race: the taller, the better. In grey, the discarded race.')}</p></div>
+ <div class="chapters">{''.join(chapters)}</div>
+ <aside class="card side-note"><span class="eyebrow">{L(lang, 'Fuera del 470', 'Beyond the 470')}</span><h3>{L(lang, 'Gabriel, bronce en Cruceros', 'Gabriel, bronze in keelboats')}</h3><p>{e(cr["title"][lang])} · {e(cr["category"][lang])}. Calpe, 2026.</p><a href="{e(cr["source_url"])}" rel="noopener">{e(cr["source_name"])} ↗</a></aside>
+</div></section>
+<section class="block alt"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'El mapa del año', 'The year on a map')}</span><h2>{L(lang, 'Desde Lanzarote', 'From Lanzarote')}</h2></div></div>
+ <div id="season-map" class="regatta-map season-map" role="region" aria-label="{L(lang, 'Mapa de la temporada 2026', '2026 season map')}"></div>
+ <script type="application/json" id="season-data">{_json.dumps(pins, ensure_ascii=False).replace("</", "<\\/")}</script>
+ <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><script src="/vendor/leaflet/leaflet.js" defer></script>
+ <p class="small muted">{L(lang, 'Las líneas unen Lanzarote con cada sede; no representan los viajes reales.', 'Lines join Lanzarote with each venue; they do not show the actual journeys.')}</p>
+</div></section>
+<section class="block"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">Vilagarcía de Arousa</span><h2>{L(lang, 'En imágenes', 'In pictures')}</h2></div><a class="btn navy" href="{url(lang, 'galeria/')}">{NAV[lang][6]}</a></div>
+ <div class="season-strip">{strip}</div>
+</div></section>
+<section class="block alt"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Gracias', 'Thank you')}</span><h2>{L(lang, 'Quienes lo hicieron posible', 'Who made it possible')}</h2></div></div>
+ {sponsor_strip(lang)}
+</div></section>
+<section class="block"><div class="wrap">
+ <div class="cta"><div><span class="eyebrow">{L(lang, 'Rumbo a 2027', 'Heading for 2027')}</span><h2>{L(lang, 'La próxima temporada empieza en casa', 'Next season starts at home')}</h2><p>{L(lang, 'El calendario 2027 arranca en enero con la Lanzarote International Regatta. ¿Navegas con nosotros?', 'The 2027 calendar kicks off in January with the Lanzarote International Regatta. Will you sail with us?')}</p></div>
+ <div class="btn-row"><a class="btn" href="{url(lang, 'calendario/')}">{L(lang, 'Calendario 2027', '2027 calendar')}</a><a class="btn ghost" href="{url(lang, 'patrocinio/')}">{NAV[lang][7]}</a><button class="btn ghost" type="button" id="share-btn" data-title="{e(share_txt)}" data-done="{L(lang, 'Enlace copiado ✓', 'Link copied ✓')}">{L(lang, 'Compartir', 'Share')}</button></div></div>
+</div></section>
+"""
+    return page(lang, "temporada-2026/", L(lang, "Temporada 2026", "2026 season"),
+                L(lang, "Resumen de la temporada 2026 de AG ESP7: Mundial Juvenil de Gdynia, subcampeones de España sub-24 en Vilagarcía y Portugal Grand Prix en Vilamoura.",
+                        "AG ESP7's 2026 season: Gdynia Junior Worlds, Spanish U24 runners-up in Vilagarcía and the Portugal Grand Prix in Vilamoura."), body, nav_slug="regatas/")
+
 
 def build(lang):
     out = {}
@@ -609,7 +706,7 @@ def build(lang):
  </div>
 </div></section>
 <section class="block alt"><div class="wrap">
- <div class="section-head"><div><span class="eyebrow">{L(lang, 'Última hora', 'Latest')}</span><h2>{L(lang, 'Desde el agua', 'From the water')}</h2></div><a class="btn navy" href="{url(lang, 'actualidad/')}">{L(lang, 'Toda la actualidad', 'All news')}</a></div>
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Última hora', 'Latest')}</span><h2>{L(lang, 'Desde el agua', 'From the water')}</h2></div><div class="btn-row"><a class="btn" href="{url(lang, 'temporada-2026/')}">{L(lang, 'Resumen de 2026', '2026 in review')}</a><a class="btn navy" href="{url(lang, 'actualidad/')}">{L(lang, 'Toda la actualidad', 'All news')}</a></div></div>
  <div class="grid news-home">{NEWS_HOME}</div>
 </div></section>
 <section class="block"><div class="wrap">
@@ -683,7 +780,7 @@ def build(lang):
   <div class="btn-row"><a class="btn" href="https://escora.rfgvela.es/results/semana-olimpica-galicia" rel="noopener">{L(lang, 'Clasificación oficial', 'Official results')} ↗</a><a class="btn navy" href="{url(lang, 'actualidad/')}">{L(lang, 'Crónicas', 'Reports')}</a></div></article>
  <article class="card"><span class="eyebrow">{L(lang, 'Próximas regatas', 'Upcoming regattas')}</span><h2>{L(lang, 'Calendario 2027', '2027 calendar')}</h2><p>{L(lang, 'Ya están publicadas las grandes regatas de 470 de 2027, empezando por la Lanzarote International Regatta (26–31 de enero). Todavía no hay participaciones de AG ESP7 confirmadas.', 'The major 470 regattas of 2027 are out, starting with the Lanzarote International Regatta (26–31 January). No AG ESP7 entries have been confirmed yet.')}</p><p><a class="btn" href="{url(lang, 'calendario/')}">{L(lang, 'Ver el calendario 2027', 'See the 2027 calendar')}</a></p><p class="small">{L(lang, 'Última regata internacional: 9.º Portugal Grand Prix, Vilamoura (26–29 nov 2026).', 'Latest international regatta: 9th Portugal Grand Prix, Vilamoura (26–29 Nov 2026).')} <a href="https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en" rel="noopener">{L(lang, 'Clasificación', 'Results')} ↗</a></p><p><a href="{IG}">{L(lang, 'Síguenos en Instagram', 'Follow us on Instagram')} @ag_esp7</a></p><p><a class="btn navy" href="{url(lang, 'trayectoria/')}#mapa">{L(lang, 'Ver el mapa de regatas', 'See the regatta map')}</a></p></article>
 </div></section>
-<section class="block alt"><div class="wrap"><div class="section-head"><div><span class="eyebrow">{L(lang, 'Fichas', 'In detail')}</span><h2>{L(lang, 'Regatas en detalle', 'Regattas in detail')}</h2></div></div><div class="ev-grid">{"".join(event_card(lang, ev) for ev in EVENTS)}</div></div></section>
+<section class="block alt"><div class="wrap"><div class="section-head"><div><span class="eyebrow">{L(lang, 'Fichas', 'In detail')}</span><h2>{L(lang, 'Regatas en detalle', 'Regattas in detail')}</h2></div><a class="btn" href="{url(lang, 'temporada-2026/')}">{L(lang, 'Resumen de la temporada 2026', '2026 season in review')}</a></div><div class="ev-grid">{"".join(event_card(lang, ev) for ev in EVENTS)}</div></div></section>
 <section class="block"><div class="wrap"><h2>{L(lang, 'Regatas anteriores juntos', 'Previous regattas together')}</h2><div class="results">{''.join(result_card(lang, r) for r in hist)}</div></div></section>
 """)
 
@@ -812,6 +909,7 @@ def build(lang):
         out[f"regatas/{ev['slug']}/"] = event_page(lang, ev)
     out["calendario/"] = calendar_page(lang)
     out["prensa/"] = press_page(lang)
+    out["temporada-2026/"] = season_page(lang)
     return out
 
 

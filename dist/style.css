@@ -575,3 +575,31 @@ html[data-theme="dark"] .race-bars .disc .bar{background:repeating-linear-gradie
 .media-list a:hover strong{color:var(--red)}
 .media-list strong{color:var(--red)}
 .press-media{align-items:start}
+
+/* ---------- Temporada 2026 ---------- */
+.season{display:grid;grid-template-columns:1fr;gap:1.5rem}
+.chapters{display:grid;gap:1.4rem;counter-reset:ch}
+.chapter{display:grid;grid-template-columns:90px 1fr;gap:1.4rem;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.6rem;position:relative}
+.ch-num{font-family:var(--font-display);font-weight:800;font-size:3.4rem;line-height:.9;color:var(--red);opacity:.9}
+.ch-body h3{margin:.2rem 0 .4rem;font-size:1.5rem}
+.ch-res{display:flex;align-items:baseline;gap:.6rem;margin:.2rem 0 .6rem}
+.ch-res strong{font-family:var(--font-display);font-weight:800;font-size:2.6rem;line-height:1;color:var(--navy)}
+html[data-theme="dark"] .ch-res strong{color:#fff}
+.ch-res span{font-weight:700;color:var(--muted)}
+.ch-facts{list-style:none;padding:0;margin:.8rem 0;display:flex;flex-wrap:wrap;gap:.5rem}
+.ch-facts li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:.2em .8em;font-size:.86rem;color:var(--muted)}
+.ch-facts b{color:var(--text)}
+.mini-bars{list-style:none;padding:0;margin:.4rem 0 1.1rem;display:flex;align-items:flex-end;gap:4px;height:56px;max-width:420px}
+.mini-bars li{flex:1;height:100%;display:flex;align-items:flex-end}
+.mini-bars span{display:block;width:100%;height:var(--h);border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--coral),var(--red))}
+.mini-bars li.disc span{background:var(--line)}
+.side-note{border-left:4px solid var(--coral)}
+.side-note h3{margin:.2rem 0 .3rem}
+.season-map{height:440px;border-radius:16px;overflow:hidden}
+.leaflet-div-icon.season-pin{background:var(--red);color:#fff;border:2px solid #fff;border-radius:50%;display:grid!important;place-items:center;font-weight:800;font-family:var(--font-display);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.leaflet-div-icon.season-pin.home{background:var(--navy)}
+.season-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.season-strip figure{margin:0;border-radius:14px;overflow:hidden;position:relative}
+.season-strip img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.season-strip figcaption{position:absolute;right:.5rem;bottom:.5rem;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;padding:.15em .5em;border-radius:4px}
+@media (max-width:600px){.chapter{grid-template-columns:1fr;gap:.4rem;padding:1.2rem}.ch-num{font-size:2.4rem}.season-map{height:340px}}

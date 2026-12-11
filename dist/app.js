@@ -162,3 +162,39 @@
     });
   });
 })();
+
+/* Temporada 2026: mapa desde Lanzarote */
+(function(){
+  var el=document.getElementById('season-map'); if(!el) return;
+  function init(){
+    if(!window.L){ return setTimeout(init,150); }
+    var pins=JSON.parse(document.getElementById('season-data').textContent);
+    var map=L.map(el,{scrollWheelZoom:false,attributionControl:true});
+    var urls={light:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',dark:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'};
+    var attr='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    var layer=null;
+    function setTiles(){ var d=document.documentElement.getAttribute('data-theme')==='dark'; if(layer) map.removeLayer(layer); layer=L.tileLayer(d?urls.dark:urls.light,{attribution:attr,subdomains:'abcd',maxZoom:18}).addTo(map); }
+    setTiles(); new MutationObserver(setTiles).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    var home=pins[0], pts=[];
+    pins.forEach(function(p){
+      var ll=[p.lat,p.lon]; pts.push(ll);
+      if(!p.home) L.polyline([[home.lat,home.lon],ll],{color:'#d52d40',weight:2,dashArray:'6 6',opacity:.8}).addTo(map);
+      var icon=L.divIcon({className:'season-pin'+(p.home?' home':''),html:p.home?'⌂':String(p.n),iconSize:[32,32],iconAnchor:[16,16]});
+      var m=document.createElement('div'); m.innerHTML='<strong></strong><br><span></span>'; m.querySelector('strong').textContent=p.name; m.querySelector('span').textContent=p.t;
+      L.marker(ll,{icon:icon,title:p.name,keyboard:true}).addTo(map).bindPopup(m);
+    });
+    map.fitBounds(L.latLngBounds(pts),{padding:[30,30]});
+    setTimeout(function(){ map.invalidateSize(); },300);
+  }
+  init();
+})();
+
+/* Compartir */
+(function(){
+  var b=document.getElementById('share-btn'); if(!b) return;
+  b.addEventListener('click',function(){
+    var data={title:b.getAttribute('data-title'),url:location.href};
+    if(navigator.share){ navigator.share(data).catch(function(){}); return; }
+    if(navigator.clipboard){ var old=b.textContent; navigator.clipboard.writeText(location.href).then(function(){ b.textContent=b.getAttribute('data-done'); setTimeout(function(){b.textContent=old;},2000); }); }
+  });
+})();
