@@ -551,7 +551,7 @@ def press_page(lang):
 </div></section>
 <section class="block" id="fotos"><div class="wrap">
  <div class="section-head"><div><span class="eyebrow">{L(lang, 'Imágenes', 'Images')}</span><h2>{L(lang, 'Fotos del archivo del equipo', 'Photos from the team archive')}</h2></div></div>
- <p>{L(lang, 'Puedes publicarlas indicando <strong>«Foto: Archivo AG ESP7»</strong>.', 'You may publish them with the credit <strong>“Photo: AG ESP7 archive”</strong>.')}</p>
+ <p>{L(lang, 'Puedes publicarlas indicando <strong>«Foto: Archivo AG ESP7»</strong>. Son de calidad web (proceden de redes sociales): sirven para webs y redes, pero no para prensa impresa.', 'You may publish them with the credit <strong>“Photo: AG ESP7 archive”</strong>. They are web quality (taken from social media): fine for websites and social media, not for print.')}</p>
  <div class="press-grid">{own}</div>
  <h3 class="press-sub">{L(lang, 'Fotos de otros autores', 'Photos by other photographers')}</h3>
  <p>{L(lang, 'Estas fotos aparecen en la web, pero pertenecen a sus autores. Para publicarlas en un medio, contacta con el autor o el club indicado.', 'These photos appear on the website, but they belong to their authors. To publish them in the media, contact the photographer or club credited.')}</p>

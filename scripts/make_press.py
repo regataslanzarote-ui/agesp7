@@ -85,6 +85,8 @@ def main():
     credits = ["CRÉDITOS / CREDITS", "",
                "Fotos de esta carpeta: Archivo AG ESP7. Indicad «Foto: Archivo AG ESP7».",
                "Photos in this folder: AG ESP7 archive. Please credit “Photo: AG ESP7 archive”.", "",
+               "Calidad web (proceden de redes sociales): válidas para webs y redes, no para impresión.",
+               "Web quality (taken from social media): fine for websites and social media, not for print.", "",
                "Las fotos de 470 de la web son de otros autores (por ejemplo Clara Giraldo / RCNA) y no se incluyen aquí;",
                "para publicarlas hay que pedir permiso a su autor.",
                "The 470 photos on the website belong to other photographers (e.g. Clara Giraldo / RCNA) and are not included;",
