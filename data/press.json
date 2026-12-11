@@ -1,0 +1,32 @@
+{
+  "bio_short": {
+    "es": "AG ESP7 es la tripulación de 470 Mixto formada por Andrea Stinga (patrona) y Gabriel Gallego (tripulante), del Real Club Náutico de Arrecife, en Lanzarote. Navegan juntos desde el 420 y en 2026 fueron subcampeones de España sub-24 y cuartos de la general absoluta en el Campeonato de España de 470 Mixto.",
+    "en": "AG ESP7 is the Mixed 470 crew of Andrea Stinga (helm) and Gabriel Gallego (crew), from Real Club Náutico de Arrecife in Lanzarote, Canary Islands. They have sailed together since the 420, and in 2026 they were Spanish U24 runners-up and fourth overall at the Spanish Mixed 470 Championship."
+  },
+  "bio_long": {
+    "es": "AG ESP7 es la tripulación de 470 Mixto, clase olímpica, formada por Andrea Stinga (patrona) y Gabriel Gallego (tripulante), regatistas del Real Club Náutico de Arrecife (Lanzarote, Islas Canarias).\n\nAndrea empezó en Optimist, con resultados documentados desde 2016. Juntos pasaron por el 420, donde fueron campeones de Canarias mixtos en 2022, y por el Snipe, con el Mundial juvenil de Miami en 2024 (24.º de 46 tripulaciones).\n\nEn 2026 compitieron en el Mundial Juvenil de 470 en Gdynia (Polonia), fueron subcampeones de España sub-24 y cuartos de la general absoluta en el Campeonato de España de 470 Mixto (Vilagarcía de Arousa) y corrieron la primera ronda del 9.º Portugal Grand Prix en Vilamoura junto a tripulaciones de nivel olímpico.\n\nGabriel combina el 470 con otras tripulaciones: en 2025 fue campeón de España de Match Race y campeón de Canarias de vela latina con El Romerito, y en 2026 logró el bronce en el Campeonato de España de Cruceros con Antigua Craiova.",
+    "en": "AG ESP7 is the Mixed 470 crew —an Olympic class— of Andrea Stinga (helm) and Gabriel Gallego (crew), sailors from Real Club Náutico de Arrecife (Lanzarote, Canary Islands).\n\nAndrea started in the Optimist, with documented results since 2016. Together they moved through the 420, becoming Canary Islands mixed champions in 2022, and the Snipe, including the 2024 Junior Worlds in Miami (24th of 46 crews).\n\nIn 2026 they raced the 470 Junior World Championship in Gdynia (Poland), were Spanish U24 runners-up and fourth overall at the Spanish Mixed 470 Championship (Vilagarcía de Arousa), and sailed Round 1 of the 9th Portugal Grand Prix in Vilamoura alongside Olympic-level crews.\n\nGabriel also races with other crews: in 2025 he was Spanish Match Race champion and Canary Islands lateen-sail champion with El Romerito, and in 2026 he took bronze at the Spanish Keelboat Championship with Antigua Craiova."
+  },
+  "andrea": {
+    "es": "Andrea Stinga, patrona. Lleva el timón, el rumbo y la táctica. Empezó en Optimist —campeona insular de Fuerteventura en 2018— y desde el 420 comparte barco con Gabriel.",
+    "en": "Andrea Stinga, helm. She steers and leads course and tactics. She started in the Optimist —Fuerteventura Island champion in 2018— and has shared a boat with Gabriel since the 420."
+  },
+  "gabriel": {
+    "es": "Gabriel Gallego, tripulante. Se encarga del equilibrio, la maniobra y la coordinación a bordo. Además del 470, navega en Match Race, vela latina y cruceros con otras tripulaciones.",
+    "en": "Gabriel Gallego, crew. He handles balance, manoeuvres and coordination on board. Besides the 470, he races Match Race, lateen sail and keelboats with other crews."
+  },
+  "team_photos": [
+    "/assets/420-spinnaker.jpg",
+    "/assets/420-regata.jpg",
+    "/assets/optimist-2581-2.jpg",
+    "/assets/matchrace-calpe-2025-2.jpg",
+    "/assets/cruceros-antigua-craiova-2.jpg",
+    "/assets/vela-latina-romerito-equipo.jpg"
+  ],
+  "third_party_photos": [
+    "/assets/sailing.jpg",
+    "/assets/sailing-action.jpg",
+    "/assets/team.jpg",
+    "/assets/snipe-mundial-2024-miami-2.jpg"
+  ]
+}

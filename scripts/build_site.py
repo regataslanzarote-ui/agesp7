@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Genera las 18 páginas (ES + EN) de agesp7.es en dist/.
+"""Genera las páginas (ES + EN) de agesp7.es en dist/.
 Reconstrucción de 12/2026 tras la pérdida del alojamiento original.
 Los datos deportivos están en data/results.json (única fuente)."""
 import json, html, os, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261211c"
+V = "20261211d"
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
 
@@ -132,8 +132,8 @@ def page(lang, slug, title, desc, body, home=False, nav_slug=None):
  <div class="wrap">
   <div class="f-brand"><a class="brand" href="{url(lang, '')}"><span class="brand-mark">{ICONS['sail']}</span><span><strong>AG <em>ESP7</em></strong><small>470 SAILING TEAM · LANZAROTE</small></span></a><p>Andrea Stinga · Gabriel Gallego<br>{L(lang, 'Club de referencia', 'Home club')}: <a href="https://rcna.es/">Real Club Náutico de Arrecife</a></p><p class="coords">28° 57′ N · 13° 32′ W</p></div>
   <div><strong>{L(lang, 'Síguenos', 'Follow us')}</strong><a href="{IG}">Instagram @ag_esp7</a><a href="{FB_A}">Facebook Andrea</a><a href="{FB_G}">Facebook Gabriel</a></div>
-  <div><strong>{L(lang, 'Explora', 'Explore')}</strong><a href="{url(lang, 'palmares/')}">{NAV[lang][4]}</a><a href="{url(lang, 'regatas/')}">{NAV[lang][3]}</a><a href="{url(lang, 'galeria/')}">{NAV[lang][6]}</a></div>
-  <div><strong>{L(lang, 'Colabora', 'Support us')}</strong><a href="{url(lang, 'patrocinio/')}">{L(lang, 'Propuestas de patrocinio', 'Sponsorship proposals')}</a><a href="{url(lang, 'presentacion/')}">{L(lang, 'Presentación y dossier', 'Presentation and dossier')}</a></div>
+  <div><strong>{L(lang, 'Explora', 'Explore')}</strong><a href="{url(lang, 'palmares/')}">{NAV[lang][4]}</a><a href="{url(lang, 'regatas/')}">{NAV[lang][3]}</a><a href="{url(lang, 'galeria/')}">{NAV[lang][6]}</a><a href="{url(lang, 'calendario/')}">{L(lang, 'Calendario 2027', '2027 calendar')}</a></div>
+  <div><strong>{L(lang, 'Colabora', 'Support us')}</strong><a href="{url(lang, 'patrocinio/')}">{L(lang, 'Propuestas de patrocinio', 'Sponsorship proposals')}</a><a href="{url(lang, 'presentacion/')}">{L(lang, 'Presentación y dossier', 'Presentation and dossier')}</a><a href="{url(lang, 'prensa/')}">{L(lang, 'Kit de prensa', 'Press kit')}</a></div>
   <p class="copy">© 2026 AG ESP7. {L(lang, 'Fotografías y logotipos pertenecen a sus autores y titulares; créditos indicados en cada imagen.', 'Photos and logos belong to their authors and owners; credits shown with each image.')}</p>
  </div>
 </footer>
@@ -356,6 +356,216 @@ def news_items(lang):
          [("RCNA", "https://rcna.es/junior-snipe-world-championship-2024/"), ("NETVela", "https://netvela.com.br/competicoes_sub_edicoes_results.php?ca=0517&idx=9015")]),
     ]
 
+# ---------------- Calendario 2027 y kit de prensa ----------------
+CAL = json.loads((ROOT / "data" / "calendar.json").read_text(encoding="utf-8"))
+PRESS = json.loads((ROOT / "data" / "press.json").read_text(encoding="utf-8"))
+EXTRA = ["calendario/", "prensa/"]
+ICS_URL = "/descargas/calendario-470-2027.ics"
+MONTHS = {"es": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+          "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}
+MON3 = {"es": ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"],
+        "en": ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]}
+
+
+def _d(s):
+    y, m, d = (int(x) for x in s.split("-"))
+    return y, m, d
+
+
+def date_range(lang, a, b):
+    ya, ma, da = _d(a)
+    yb, mb, db = _d(b)
+    if ma == mb:
+        return L(lang, f"{da}–{db} de {MONTHS['es'][ma-1]}", f"{da}–{db} {MONTHS['en'][ma-1]}")
+    return L(lang, f"{da} de {MONTHS['es'][ma-1]} – {db} de {MONTHS['es'][mb-1]}", f"{da} {MONTHS['en'][ma-1]} – {db} {MONTHS['en'][mb-1]}")
+
+
+def cal_item(lang, ev):
+    ya, ma, da = _d(ev["start"])
+    yb, mb, db = _d(ev["end"])
+    box = f'<span class="d">{da}–{db}</span><span class="m">{MON3[lang][ma-1]}{"–" + MON3[lang][mb-1] if ma != mb else ""}</span>'
+    cls = "cal-item" + (" home" if ev.get("home") else "") + (" key" if ev.get("key") else "")
+    badge = f'<span class="cal-flag">{L(lang, "En casa", "Home waters")}</span>' if ev.get("home") else ""
+    note = ""
+    if ev.get("note"):
+        src = f' <a href="{e(ev["note_src"])}" rel="noopener">{L(lang, "Fuente", "Source")} ↗</a>' if ev.get("note_src") else ""
+        note = f'<p class="small">{e(ev["note"][lang])}{src}</p>'
+    return (f'<li class="{cls}" data-start="{ev["start"]}" data-end="{ev["end"]}">'
+            f'<div class="cal-date" aria-hidden="true">{box}</div>'
+            f'<div class="cal-body"><span class="eyebrow">{e(ev["kind"][lang])}</span>{badge}'
+            f'<h3>{e(ev["name"][lang])}</h3>'
+            f'<p class="cal-meta"><strong>{date_range(lang, ev["start"], ev["end"])} 2027</strong> · {e(ev["place"][lang])} <span class="cc">{ev["cc"]}</span></p>'
+            f'{note}<div class="cal-foot"><a href="{e(ev["url"])}" rel="noopener">{L(lang, "Web oficial", "Official website")} ↗</a>'
+            f'<span class="cal-status" data-txt-days="{L(lang, "Faltan {n} días", "{n} days to go")}" data-txt-now="{L(lang, "En curso", "Under way")}" data-txt-past="{L(lang, "Terminada", "Finished")}"></span>'
+            f'<span class="cal-ag">AG ESP7: {L(lang, "por confirmar", "to be confirmed")}</span></div></div></li>')
+
+
+def calendar_page(lang):
+    evs = sorted(CAL["events"], key=lambda x: x["start"])
+    groups, last = [], None
+    for ev in evs:
+        m = _d(ev["start"])[1]
+        if m != last:
+            groups.append((m, []))
+            last = m
+        groups[-1][1].append(ev)
+    body = "".join(f'<h2 class="cal-month">{MONTHS[lang][m-1].capitalize()} 2027</h2><ol class="cal-list">{"".join(cal_item(lang, ev) for ev in items)}</ol>' for m, items in groups)
+    y, mo, d = _d(CAL["checked"])
+    pend = "".join(f"<li>{e(p[lang])}</li>" for p in CAL["pending"])
+    return page(lang, "calendario/", L(lang, "Calendario 2027", "2027 calendar"),
+        L(lang, "Calendario 2027 de regatas internacionales de 470 Mixto: Lanzarote, Vilamoura, Palma, Hyères, Kiel, Balaton y el Mundial de Gdynia.",
+                "2027 calendar of international Mixed 470 regattas: Lanzarote, Vilamoura, Palma, Hyères, Kiel, Balaton and the Gdynia Worlds."),
+        page_hero(lang, L(lang, "Temporada 2027", "2027 season"), L(lang, "Calendario 2027", "2027 calendar"),
+                  L(lang, "Las grandes regatas de 470 Mixto publicadas para 2027. Marcaremos en cuáles compite AG ESP7 cuando cada participación esté confirmada.",
+                          "The major Mixed 470 regattas published for 2027. We will mark the ones AG ESP7 races as each entry is confirmed."), "/assets/team.jpg") + f"""
+<section class="block"><div class="wrap cal-wrap">
+ <div class="cal-intro card"><p>{L(lang, 'Es el calendario de la clase, no una lista de inscripciones: por ahora <strong>ninguna participación de AG ESP7 está confirmada</strong>.', 'This is the class calendar, not an entry list: for now <strong>no AG ESP7 entry has been confirmed</strong>.')}</p>
+  <div class="btn-row"><a class="btn" href="{ICS_URL}" download>{L(lang, 'Añadir a mi calendario (.ics)', 'Add to my calendar (.ics)')}</a><a class="btn navy" href="{url(lang, 'regatas/')}">{L(lang, 'Regatas de 2026', '2026 regattas')}</a></div></div>
+ {body}
+ <div class="card cal-pending"><h2>{L(lang, 'Pendiente de publicar', 'Not yet published')}</h2><ul>{pend}</ul></div>
+ <p class="small muted">{L(lang, 'Fuentes: <a href="' + CAL['source']['url'] + '" rel="noopener">calendario de la clase 470</a> y la web oficial de cada regata, consultados el ' + f'{d}/{mo}/{y}' + '. Las fechas pueden cambiar: confirma siempre en la web oficial.', 'Sources: the <a href="' + CAL['source']['url'] + '" rel="noopener">470 Class calendar</a> and each regatta’s official website, checked on ' + f'{d}/{mo}/{y}' + '. Dates may change: always check the official website.')}</p>
+</div></section>
+""", nav_slug="regatas/")
+
+
+def write_ics():
+    import datetime
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AG ESP7//Calendario 470 2027//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+             "X-WR-CALNAME:Calendario 470 2027 · AG ESP7"]
+    def esc(s):
+        return s.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
+    for ev in CAL["events"]:
+        end = datetime.date(*_d(ev["end"])) + datetime.timedelta(days=1)
+        lines += ["BEGIN:VEVENT", f"UID:{ev['id']}@agesp7.es", f"DTSTAMP:{stamp}",
+                  f"DTSTART;VALUE=DATE:{ev['start'].replace('-', '')}", f"DTEND;VALUE=DATE:{end.strftime('%Y%m%d')}",
+                  f"SUMMARY:{esc(ev['name']['es'])} (470)", f"LOCATION:{esc(ev['place']['es'])}",
+                  f"DESCRIPTION:{esc(ev['kind']['es'] + '. Participación de AG ESP7 por confirmar. ' + ev['url'])}",
+                  f"URL:{ev['url']}", "TRANSP:TRANSPARENT", "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    (DIST / "descargas").mkdir(exist_ok=True)
+    def fold(l):
+        b, out = l.encode("utf-8"), []
+        while len(b) > 75:
+            cut = 75 if not out else 74
+            while (b[cut] & 0xC0) == 0x80:
+                cut -= 1
+            out.append(b[:cut].decode("utf-8")); b = b[cut:]
+        out.append(b.decode("utf-8"))
+        return "\r\n ".join(out)
+    (DIST / ICS_URL.lstrip("/")).write_text("\r\n".join(fold(l) for l in lines) + "\r\n", encoding="utf-8")
+
+
+def _kb(path):
+    p = DIST / path.lstrip("/")
+    return f"{p.stat().st_size / 1e6:.1f} MB" if p.is_file() and p.stat().st_size > 1e6 else (f"{round(p.stat().st_size / 1024)} KB" if p.is_file() else "")
+
+
+def _px(path):
+    try:
+        from PIL import Image
+        with Image.open(DIST / path.lstrip("/")) as im:
+            return f"{im.width}×{im.height} px"
+    except Exception:
+        return ""
+
+
+def press_page(lang):
+    gal = {g[1]: g for g in GALLERY}
+    r = {x["id"]: x for x in RESULTS}
+    ce, jw, pgp = r["ce-470-2026"], r["junior-worlds-470-2026"], r["pgp-vilamoura-2026"]
+    facts = [
+        (L(lang, "Equipo", "Team"), "AG ESP7"),
+        (L(lang, "Clase", "Class"), L(lang, "470 Mixto (clase olímpica)", "Mixed 470 (Olympic class)")),
+        (L(lang, "Patrona", "Helm"), "Andrea Stinga"),
+        (L(lang, "Tripulante", "Crew"), "Gabriel Gallego"),
+        (L(lang, "Club", "Club"), L(lang, "Real Club Náutico de Arrecife · Lanzarote, Islas Canarias", "Real Club Náutico de Arrecife · Lanzarote, Canary Islands")),
+        (L(lang, "Juntos desde", "Together since"), L(lang, "el 420 (resultados conjuntos documentados desde 2021)", "the 420 (joint results documented since 2021)")),
+        (L(lang, "Mejor resultado en 470", "Best 470 result"), f'{e(ce["category"][lang])} · {e(ce["title"][lang])} 2026 <a href="{e(ce["source_url"])}" rel="noopener">{e(ce["source_name"])} ↗</a>'),
+        (L(lang, "Internacional 2026", "International 2026"), f'{e(jw["title"][lang])} (Gdynia): {e(jw["category"][lang])} <a href="{e(jw["source_url"])}" rel="noopener">{e(jw["source_name"])} ↗</a><br>{e(pgp["title"][lang])}: {e(pgp["category"][lang])} <a href="{e(pgp["source_url"])}" rel="noopener">{e(pgp["source_name"])} ↗</a>'),
+        (L(lang, "Redes", "Social"), f'<a href="{IG}" rel="noopener">Instagram @ag_esp7</a> · <a href="https://agesp7.es">agesp7.es</a>'),
+    ]
+    facts_html = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
+
+    def bio_block(bid, title, text):
+        paras = "".join(f"<p>{e(p)}</p>" for p in text.split("\n\n"))
+        return (f'<article class="card bio"><div class="bio-head"><h3>{title}</h3>'
+                f'<button class="btn navy btn-sm" type="button" data-copy="{bid}" data-done="{L(lang, "Copiado ✓", "Copied ✓")}">{L(lang, "Copiar texto", "Copy text")}</button></div>'
+                f'<div id="{bid}">{paras}</div></article>')
+
+    bios = (bio_block(f"bio-short-{lang}", L(lang, "Biografía corta", "Short bio") + f' <span class="muted small">({len(PRESS["bio_short"][lang].split())} {L(lang, "palabras", "words")})</span>', PRESS["bio_short"][lang]) +
+            bio_block(f"bio-long-{lang}", L(lang, "Biografía larga", "Long bio") + f' <span class="muted small">({len(PRESS["bio_long"][lang].split())} {L(lang, "palabras", "words")})</span>', PRESS["bio_long"][lang]))
+    crew = (bio_block(f"bio-andrea-{lang}", "Andrea Stinga", PRESS["andrea"][lang]) + bio_block(f"bio-gabriel-{lang}", "Gabriel Gallego", PRESS["gabriel"][lang]))
+
+    def ph(src, own):
+        g = gal.get(src)
+        cap = g[3][lang] if g else ""
+        alt = g[2][lang] if g else ""
+        cr = g[4] if g else ""
+        dl = (f'<a class="btn btn-sm" href="{src}" download>{L(lang, "Descargar", "Download")} · {_px(src)}</a>' if own
+              else f'<span class="small muted">{L(lang, "Para publicarla, pide permiso a su autor.", "Ask the author for permission to publish it.")}</span>')
+        return (f'<figure class="press-ph"><img src="{src}" alt="{e(alt)}" loading="lazy">'
+                f'<figcaption><strong>{e(cap)}</strong><small>{L(lang, "Foto", "Photo")}: {e(cr)}</small>{dl}</figcaption></figure>')
+
+    own = "".join(ph(s, True) for s in PRESS["team_photos"])
+    third = "".join(ph(s, False) for s in PRESS["third_party_photos"])
+
+    seen, media = set(), []
+    for d, t, _s, src in news_items(lang):
+        for n, u in src:
+            if u in seen or "instagram" in u or n in ("470 Class", "Vilamoura Sailing", "NETVela"):
+                continue
+            seen.add(u)
+            media.append(f'<li><span class="small muted">{d}</span> <a href="{e(u)}" rel="noopener"><strong>{e(n)}</strong> · {e(t)}</a></li>')
+
+    zip_url = "/prensa/kit-prensa-ag-esp7.zip"
+    return page(lang, "prensa/", L(lang, "Kit de prensa", "Press kit"),
+        L(lang, "Kit de prensa de AG ESP7: datos verificados, biografías, logotipo y fotos de Andrea Stinga y Gabriel Gallego, 470 Mixto de Lanzarote.",
+                "AG ESP7 press kit: verified facts, bios, logo and photos of Andrea Stinga and Gabriel Gallego, Mixed 470 crew from Lanzarote."),
+        page_hero(lang, L(lang, "Para medios", "For media"), L(lang, "Kit de prensa", "Press kit"),
+                  L(lang, "Todo lo que necesitas para hablar de AG ESP7: datos con fuente, textos listos para copiar, logotipo y fotos.",
+                          "Everything you need to write about AG ESP7: sourced facts, ready-to-copy texts, logo and photos."), "/assets/sailing-action.jpg") + f"""
+<section class="block"><div class="wrap">
+ <div class="cta press-cta"><div><span class="eyebrow">{L(lang, 'Todo en un archivo', 'All in one file')}</span><h2>{L(lang, 'Descarga el kit completo', 'Download the full kit')}</h2><p>{L(lang, 'Logotipos, biografías en español e inglés, fotos del archivo del equipo y los PDF de presentación.', 'Logos, bios in Spanish and English, photos from the team archive and the presentation PDFs.')}</p></div>
+ <div class="btn-row"><a class="btn" href="{zip_url}" download>{L(lang, 'Kit de prensa', 'Press kit')} (ZIP · {_kb(zip_url)})</a><a class="btn ghost" href="{PDF_DOSSIER}">Dossier (PDF)</a><a class="btn ghost" href="{PDF_CARD[lang]}?v={V}">{L(lang, 'Tarjeta (PDF)', 'Card (PDF)')}</a></div></div>
+</div></section>
+<section class="block alt" id="datos"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Datos verificados', 'Verified facts')}</span><h2>{L(lang, 'AG ESP7 en breve', 'AG ESP7 at a glance')}</h2></div></div>
+ <dl class="facts">{facts_html}</dl>
+ <p class="small muted">{L(lang, 'Cada resultado enlaza a su clasificación o noticia. El historial completo está en el <a href="' + url(lang, 'palmares/') + '">palmarés</a>.', 'Each result links to its results sheet or report. The full record is in the <a href="' + url(lang, 'palmares/') + '">results</a> page.')}</p>
+</div></section>
+<section class="block" id="biografias"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Textos listos para usar', 'Ready-to-use texts')}</span><h2>{L(lang, 'Biografías', 'Bios')}</h2></div><a class="btn navy" href="{url('en' if lang == 'es' else 'es', 'prensa/')}#biografias">{L(lang, 'Versión en inglés', 'Spanish version')}</a></div>
+ <div class="grid-2 bios">{bios}</div>
+ <h3 class="press-sub">{L(lang, 'La tripulación', 'The crew')}</h3>
+ <div class="grid-2 bios">{crew}</div>
+</div></section>
+<section class="block alt" id="logotipo"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Identidad', 'Identity')}</span><h2>{L(lang, 'Logotipo', 'Logo')}</h2></div></div>
+ <div class="grid logos-press">
+  <figure class="logo-tile light"><img src="/prensa/ag-esp7-logo.svg" alt="{L(lang, 'Logotipo de AG ESP7 en color', 'AG ESP7 logo in colour')}" loading="lazy"><figcaption>{L(lang, 'Para fondos claros', 'For light backgrounds')}<span><a href="/prensa/ag-esp7-logo.svg" download>SVG</a> · <a href="/prensa/ag-esp7-logo.png" download>PNG</a></span></figcaption></figure>
+  <figure class="logo-tile dark"><img src="/prensa/ag-esp7-logo-blanco.svg" alt="{L(lang, 'Logotipo de AG ESP7 en blanco', 'AG ESP7 logo in white')}" loading="lazy"><figcaption>{L(lang, 'Para fondos oscuros', 'For dark backgrounds')}<span><a href="/prensa/ag-esp7-logo-blanco.svg" download>SVG</a> · <a href="/prensa/ag-esp7-logo-blanco.png" download>PNG</a></span></figcaption></figure>
+  <figure class="logo-tile light sym"><img src="/prensa/ag-esp7-simbolo.svg" alt="{L(lang, 'Símbolo de AG ESP7', 'AG ESP7 symbol')}" loading="lazy"><figcaption>{L(lang, 'Símbolo (perfiles y avatares)', 'Symbol (profiles and avatars)')}<span><a href="/prensa/ag-esp7-simbolo.svg" download>SVG</a> · <a href="/prensa/ag-esp7-simbolo.png" download>PNG</a></span></figcaption></figure>
+ </div>
+ <p class="small muted">{L(lang, 'Colores: azul marino #10284A y rojo #D52D40. No deformes ni recolorees el logotipo.', 'Colours: navy #10284A and red #D52D40. Please do not distort or recolour the logo.')}</p>
+</div></section>
+<section class="block" id="fotos"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, 'Imágenes', 'Images')}</span><h2>{L(lang, 'Fotos del archivo del equipo', 'Photos from the team archive')}</h2></div></div>
+ <p>{L(lang, 'Puedes publicarlas indicando <strong>«Foto: Archivo AG ESP7»</strong>.', 'You may publish them with the credit <strong>“Photo: AG ESP7 archive”</strong>.')}</p>
+ <div class="press-grid">{own}</div>
+ <h3 class="press-sub">{L(lang, 'Fotos de otros autores', 'Photos by other photographers')}</h3>
+ <p>{L(lang, 'Estas fotos aparecen en la web, pero pertenecen a sus autores. Para publicarlas en un medio, contacta con el autor o el club indicado.', 'These photos appear on the website, but they belong to their authors. To publish them in the media, contact the photographer or club credited.')}</p>
+ <div class="press-grid third">{third}</div>
+</div></section>
+<section class="block alt" id="medios"><div class="wrap grid-2 press-media">
+ <div><span class="eyebrow">{L(lang, 'Cobertura', 'Coverage')}</span><h2>{L(lang, 'Han hablado de nosotros', 'In the media')}</h2><ul class="media-list">{''.join(media)}</ul></div>
+ <div class="card"><h2>{L(lang, 'Contacto de prensa', 'Press contact')}</h2><p>{L(lang, 'Para entrevistas, fotos o datos, escríbenos por mensaje directo en Instagram.', 'For interviews, photos or facts, send us a direct message on Instagram.')}</p>
+  <div class="btn-row"><a class="btn" href="https://ig.me/m/ag_esp7" rel="noopener">{L(lang, 'Escribir a @ag_esp7', 'Message @ag_esp7')} ↗</a></div>
+  <p class="small muted">{L(lang, 'Próximas regatas en el', 'Upcoming regattas in the')} <a href="{url(lang, 'calendario/')}">{L(lang, 'calendario 2027', '2027 calendar')}</a>.</p></div>
+</div></section>
+""")
+
+
 def build(lang):
     out = {}
     # ---------- INICIO ----------
@@ -471,7 +681,7 @@ def build(lang):
   <p><strong>Vilagarcía de Arousa · {L(lang, '30 de octubre – 1 de noviembre de 2026', '30 October – 1 November 2026')}</strong></p>
   <p>{L(lang, 'Nueve mangas con muy buenas condiciones de mar y viento. Andrea y Gabriel terminaron con 31 puntos: <strong>4.º en la general absoluta</strong> y <strong>subcampeones de España sub-24</strong>, con el apoyo de CACT Lanzarote.', 'Nine races in great wind and sea conditions. Andrea and Gabriel finished on 31 points: <strong>4th overall</strong> and <strong>Spanish U24 runners-up</strong>, supported by CACT Lanzarote.')}</p>
   <div class="btn-row"><a class="btn" href="https://escora.rfgvela.es/results/semana-olimpica-galicia" rel="noopener">{L(lang, 'Clasificación oficial', 'Official results')} ↗</a><a class="btn navy" href="{url(lang, 'actualidad/')}">{L(lang, 'Crónicas', 'Reports')}</a></div></article>
- <article class="card"><span class="eyebrow">{L(lang, 'Próximas regatas', 'Upcoming regattas')}</span><h2>{L(lang, 'Calendario', 'Calendar')}</h2><p>{L(lang, 'Todavía no hay participaciones confirmadas publicadas. Las añadiremos aquí en cuanto se confirmen.', 'No confirmed entries have been published yet. We will add them here as soon as they are confirmed.')}</p><p class="small">{L(lang, 'Última regata internacional: 9.º Portugal Grand Prix, Vilamoura (26–29 nov 2026).', 'Latest international regatta: 9th Portugal Grand Prix, Vilamoura (26–29 Nov 2026).')} <a href="https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en" rel="noopener">{L(lang, 'Clasificación', 'Results')} ↗</a></p><p><a href="{IG}">{L(lang, 'Síguenos en Instagram', 'Follow us on Instagram')} @ag_esp7</a></p><p><a class="btn navy" href="{url(lang, 'trayectoria/')}#mapa">{L(lang, 'Ver el mapa de regatas', 'See the regatta map')}</a></p></article>
+ <article class="card"><span class="eyebrow">{L(lang, 'Próximas regatas', 'Upcoming regattas')}</span><h2>{L(lang, 'Calendario 2027', '2027 calendar')}</h2><p>{L(lang, 'Ya están publicadas las grandes regatas de 470 de 2027, empezando por la Lanzarote International Regatta (26–31 de enero). Todavía no hay participaciones de AG ESP7 confirmadas.', 'The major 470 regattas of 2027 are out, starting with the Lanzarote International Regatta (26–31 January). No AG ESP7 entries have been confirmed yet.')}</p><p><a class="btn" href="{url(lang, 'calendario/')}">{L(lang, 'Ver el calendario 2027', 'See the 2027 calendar')}</a></p><p class="small">{L(lang, 'Última regata internacional: 9.º Portugal Grand Prix, Vilamoura (26–29 nov 2026).', 'Latest international regatta: 9th Portugal Grand Prix, Vilamoura (26–29 Nov 2026).')} <a href="https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en" rel="noopener">{L(lang, 'Clasificación', 'Results')} ↗</a></p><p><a href="{IG}">{L(lang, 'Síguenos en Instagram', 'Follow us on Instagram')} @ag_esp7</a></p><p><a class="btn navy" href="{url(lang, 'trayectoria/')}#mapa">{L(lang, 'Ver el mapa de regatas', 'See the regatta map')}</a></p></article>
 </div></section>
 <section class="block alt"><div class="wrap"><div class="section-head"><div><span class="eyebrow">{L(lang, 'Fichas', 'In detail')}</span><h2>{L(lang, 'Regatas en detalle', 'Regattas in detail')}</h2></div></div><div class="ev-grid">{"".join(event_card(lang, ev) for ev in EVENTS)}</div></div></section>
 <section class="block"><div class="wrap"><h2>{L(lang, 'Regatas anteriores juntos', 'Previous regattas together')}</h2><div class="results">{''.join(result_card(lang, r) for r in hist)}</div></div></section>
@@ -589,7 +799,7 @@ def build(lang):
   <p><strong>Andrea Stinga</strong> — {L(lang, 'patrona', 'helm')}<br><strong>Gabriel Gallego</strong> — {L(lang, 'tripulante', 'crew')}</p>
   <p class="result-card" style="max-width:none"><span class="big" style="font-size:2.2rem">2.º</span> {L(lang, 'España sub-24 · 4.º absoluto · 470 Mixto 2026', 'Spain U24 · 4th overall · Mixed 470 2026')}</p>
   <p><a href="https://agesp7.es">agesp7.es</a> · <a href="{IG}">@ag_esp7</a></p>
-  <div class="btn-row"><a class="btn" href="{PDF_CARD[lang]}?v={V}" download>{L(lang, 'Descargar tarjeta (PDF)', 'Download card (PDF)')}</a><a class="btn navy" href="{PDF_CARD['en' if lang == 'es' else 'es']}?v={V}">{L(lang, 'Tarjeta en inglés', 'Card in Spanish')}</a></div>
+  <div class="btn-row"><a class="btn" href="{PDF_CARD[lang]}?v={V}" download>{L(lang, 'Descargar tarjeta (PDF)', 'Download card (PDF)')}</a><a class="btn navy" href="{PDF_CARD['en' if lang == 'es' else 'es']}?v={V}">{L(lang, 'Tarjeta en inglés', 'Card in Spanish')}</a><a class="btn ghost" href="{url(lang, 'prensa/')}">{L(lang, 'Kit de prensa', 'Press kit')}</a></div>
  </div></div>
  <h2 style="margin-top:3rem">{L(lang, 'Nos apoyan', 'Our supporters')}</h2>
  {sponsor_strip(lang)}
@@ -600,6 +810,8 @@ def build(lang):
 """)
     for ev in EVENTS:
         out[f"regatas/{ev['slug']}/"] = event_page(lang, ev)
+    out["calendario/"] = calendar_page(lang)
+    out["prensa/"] = press_page(lang)
     return out
 
 
@@ -631,7 +843,7 @@ def write_sitemap():
     import datetime
     today = datetime.date.today().isoformat()
     rows = []
-    for slug in PAGES + [f"regatas/{ev['slug']}/" for ev in EVENTS]:
+    for slug in PAGES + EXTRA + [f"regatas/{ev['slug']}/" for ev in EVENTS]:
         for lang in ("es", "en"):
             alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="https://agesp7.es{url(l, slug)}"/>' for l in ("es", "en"))
             alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="https://agesp7.es{url("es", slug)}"/>'
@@ -649,6 +861,7 @@ def main():
     (DIST / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#d52d40"/><path d="M32 10v36M32 12l14 26H32M30 16L18 38h12M12 46h40l-4 6H16z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>', encoding="utf-8")
     (DIST / "404.html").write_text('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AG ESP7</title><link rel="stylesheet" href="/style.css"><body style="display:grid;place-items:center;min-height:100vh;text-align:center"><div><h1>404</h1><p>Página no encontrada · Page not found</p><a class="btn" href="/">agesp7.es</a></div></body></html>', encoding="utf-8")
     write_sitemap()
+    write_ics()
     (DIST / "CNAME").write_text("agesp7.es\n")
     (DIST / ".nojekyll").write_text("")
     print("OK", sum(1 for _ in DIST.rglob("index.html")), "páginas")

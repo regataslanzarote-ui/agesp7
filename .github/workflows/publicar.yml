@@ -27,6 +27,8 @@ jobs:
         run: python scripts/build_site.py
       - name: Generar PDF
         run: python scripts/make_pdfs.py
+      - name: Kit de prensa (logotipos, biografías y ZIP)
+        run: python scripts/make_press.py && python scripts/build_site.py
       - name: Guardar fotos y PDF en el repositorio
         run: |
           git config user.name "agesp7-bot"

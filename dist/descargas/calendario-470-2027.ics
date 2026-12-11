@@ -1,0 +1,125 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//AG ESP7//Calendario 470 2027//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Calendario 470 2027 · AG ESP7
+BEGIN:VEVENT
+UID:lir-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270201
+SUMMARY:Lanzarote International Regatta (470)
+LOCATION:Marina Rubicón\, Lanzarote
+DESCRIPTION:Regata internacional en casa. Participación de AG ESP7 por con
+ firmar. https://www.marinarubiconsailingcenter.com/lanzarote_international
+ _regatta/
+URL:https://www.marinarubiconsailingcenter.com/lanzarote_international_rega
+ tta/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:carnival-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270215
+SUMMARY:420 & 470 The Carnival Race (470)
+LOCATION:Italia
+DESCRIPTION:Regata internacional. Participación de AG ESP7 por confirmar. 
+ https://www.470.org/en/events-2/420-470-the-carnival-race-2027//custom/cal
+ endario/page/0/search//year/2027/month/02/tipo/0
+URL:https://www.470.org/en/events-2/420-470-the-carnival-race-2027//custom/
+ calendario/page/0/search//year/2027/month/02/tipo/0
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:pgp-2a-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270217
+DTEND;VALUE=DATE:20270222
+SUMMARY:9.º Portugal Grand Prix · Ronda 2A (470)
+LOCATION:Vilamoura\, Portugal
+DESCRIPTION:Circuito de invierno. Participación de AG ESP7 por confirmar. 
+ https://vilamourasailing.sailti.com/en/default/races/race?text=9pgpr1-en
+URL:https://vilamourasailing.sailti.com/en/default/races/race?text=9pgpr1-e
+ n
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sofia-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270405
+SUMMARY:56.º Trofeo S.A.R. Princesa Sofía (470)
+LOCATION:Bahía de Palma\, Mallorca
+DESCRIPTION:Sailing Grand Slam. Participación de AG ESP7 por confirmar. ht
+ tps://www.trofeoprincesasofia.org/en/default/races/race
+URL:https://www.trofeoprincesasofia.org/en/default/races/race
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sof-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270425
+SUMMARY:Semaine Olympique Française (470)
+LOCATION:Hyères\, Francia
+DESCRIPTION:Sailing Grand Slam. Participación de AG ESP7 por confirmar. ht
+ tps://sof.ffvoile.fr/
+URL:https://sof.ffvoile.fr/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:north-eu-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270614
+SUMMARY:Campeonato del Norte de Europa (470)
+LOCATION:Lituania
+DESCRIPTION:Campeonato continental. Participación de AG ESP7 por confirmar
+ . https://www.470.org/en/events-2/north-european-championship-2027//custom
+ /calendario/page/0/search//year/2027/month/06/tipo/0
+URL:https://www.470.org/en/events-2/north-european-championship-2027//custo
+ m/calendario/page/0/search//year/2027/month/06/tipo/0
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kiel-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270628
+SUMMARY:Kieler Woche (470)
+LOCATION:Kiel\, Alemania
+DESCRIPTION:Sailing Grand Slam. Participación de AG ESP7 por confirmar. ht
+ tps://sailing.kieler-woche.de/
+URL:https://sailing.kieler-woche.de/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:jr-eu-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270711
+DTEND;VALUE=DATE:20270719
+SUMMARY:Campeonato de Europa Juvenil de 420 y 470 (470)
+LOCATION:Lago Balaton\, Hungría
+DESCRIPTION:Campeonato de la clase 470. Participación de AG ESP7 por confi
+ rmar. https://www.470.org/en/events-2/420-470-junior-european-championship
+ s//custom/calendario/page/0/search//year/2027/month/07/tipo/0
+URL:https://www.470.org/en/events-2/420-470-junior-european-championships//
+ custom/calendario/page/0/search//year/2027/month/07/tipo/0
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:wsc-2027@agesp7.es
+DTSTAMP:20261211T091227Z
+DTSTART;VALUE=DATE:20270722
+DTEND;VALUE=DATE:20270802
+SUMMARY:Campeonato del Mundo de Vela 2027 (incluye el Mundial de 470) (470)
+LOCATION:Gdynia\, Polonia
+DESCRIPTION:Campeonato del mundo · clasificatorio LA 2028. Participación 
+ de AG ESP7 por confirmar. https://www.sailing.org/world-sailing-championsh
+ ip/gdynia-2027/
+URL:https://www.sailing.org/world-sailing-championship/gdynia-2027/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

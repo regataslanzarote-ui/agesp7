@@ -135,3 +135,30 @@
   }
   if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(e){ if(e[0].isIntersecting){ io.disconnect(); init(); } },{rootMargin:'200px'}); io.observe(el); } else init();
 })();
+
+/* Calendario: días que faltan / en curso / terminada */
+(function(){
+  var items=document.querySelectorAll('.cal-item[data-start]'); if(!items.length) return;
+  var t=new Date(); t.setHours(0,0,0,0);
+  [].forEach.call(items,function(li){
+    var s=new Date(li.getAttribute('data-start')+'T00:00:00'), en=new Date(li.getAttribute('data-end')+'T00:00:00');
+    var st=li.querySelector('.cal-status'); if(!st) return;
+    if(t>en){ li.classList.add('past'); st.textContent=st.getAttribute('data-txt-past'); }
+    else if(t>=s){ li.classList.add('now'); st.textContent=st.getAttribute('data-txt-now'); }
+    else { var n=Math.round((s-t)/864e5); st.textContent=st.getAttribute('data-txt-days').replace('{n}',n); }
+  });
+})();
+
+/* Prensa: copiar biografías */
+(function(){
+  [].forEach.call(document.querySelectorAll('[data-copy]'),function(b){
+    b.addEventListener('click',function(){
+      var el=document.getElementById(b.getAttribute('data-copy')); if(!el) return;
+      var txt=[].map.call(el.querySelectorAll('p'),function(p){return p.textContent;}).join('\n\n');
+      var old=b.textContent;
+      var done=function(){ b.textContent=b.getAttribute('data-done'); setTimeout(function(){ b.textContent=old; },2000); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){}); }
+      else { var r=document.createRange(); r.selectNodeContents(el); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); try{document.execCommand('copy'); done();}catch(e){} }
+    });
+  });
+})();
