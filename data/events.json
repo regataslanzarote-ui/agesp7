@@ -1,0 +1,344 @@
+[
+ {
+  "slug": "campeonato-espana-470-2026",
+  "result_id": "ce-470-2026",
+  "name": {
+   "es": "Campeonato de España de 470 Mixto 2026",
+   "en": "2026 Spanish Mixed 470 Championship"
+  },
+  "short": {
+   "es": "Vilagarcía 2026",
+   "en": "Vilagarcía 2026"
+  },
+  "dates": {
+   "es": "30 de octubre – 1 de noviembre de 2026",
+   "en": "30 October – 1 November 2026"
+  },
+  "venue": {
+   "es": "Vilagarcía de Arousa (Pontevedra), dentro de la Semana Olímpica Gallega",
+   "en": "Vilagarcía de Arousa (Spain), within the Galician Olympic Week"
+  },
+  "sail": "ESP 22",
+  "fleet": 8,
+  "fleet_label": {
+   "es": "barcos en la clasificación de 470",
+   "en": "boats in the 470 standings"
+  },
+  "headline": {
+   "es": "Sub-24 · 4.º absoluto",
+   "en": "U24 · 4th overall"
+  },
+  "place": 4,
+  "category": {
+   "es": "Sub-24",
+   "en": "U24"
+  },
+  "races": [
+   [
+    "R1",
+    "3"
+   ],
+   [
+    "R2",
+    "3"
+   ],
+   [
+    "R3",
+    "5"
+   ],
+   [
+    "R4",
+    "3"
+   ],
+   [
+    "R5",
+    "3"
+   ],
+   [
+    "R6",
+    "(6)"
+   ],
+   [
+    "R7",
+    "6"
+   ],
+   [
+    "R8",
+    "3"
+   ],
+   [
+    "R9",
+    "5"
+   ]
+  ],
+  "net": 31,
+  "total": 37,
+  "summary": {
+   "es": [
+    "Nueve mangas con muy buenas condiciones de mar y viento en la ría de Arousa. Andrea y Gabriel fueron regulares de principio a fin: cinco terceros puestos y ninguna manga peor que sexta, para cerrar con 31 puntos netos.",
+    "Terminaron cuartos de la general y segundos en la categoría sub-24. El título absoluto fue para Pablo Ruiz y Anna Korecka (ESP 8).",
+    "En la clasificación oficial figuran con la vela ESP 22. Compitieron con el apoyo de CACT Lanzarote."
+   ],
+   "en": [
+    "Nine races in great wind and sea conditions in the Arousa estuary. Andrea and Gabriel were consistent throughout: five third places and no race worse than sixth, finishing on 31 net points.",
+    "They finished fourth overall and second in the U24 category. The overall title went to Pablo Ruiz and Anna Korecka (ESP 8).",
+    "In the official results they appear under sail number ESP 22. They raced with the support of CACT Lanzarote."
+   ]
+  },
+  "photos": [
+   "/assets/sailing.jpg",
+   "/assets/sailing-action.jpg",
+   "/assets/team.jpg",
+   "/assets/podium.jpg"
+  ],
+  "photo_credit": "Clara Giraldo / RCNA",
+  "hero": "/assets/sailing.jpg",
+  "results_url": "https://escora.rfgvela.es/results/semana-olimpica-galicia",
+  "sources": [
+   [
+    "Clasificación oficial (RFGVela)",
+    "https://escora.rfgvela.es/results/semana-olimpica-galicia"
+   ],
+   [
+    "RFEV",
+    "https://rfev.es/konitzer/torrado-y-ruiz/korecka-campeones-de-espana-de-49er-y-470/"
+   ],
+   [
+    "RFGVela",
+    "https://www.rfgvela.es/2026/11/las-inmejorables-condiciones-de-mar-y-viento-en-vilagarcia-de-arousa-rubrican-un-brillante-campeonato-de-espana-de-470-y-49er/"
+   ],
+   [
+    "RCNA",
+    "https://rcna.es/category/nautica/clase-470/"
+   ],
+   [
+    "Cadena SER",
+    "https://cadenaser.com/canarias/2026/11/04/andrea-stinga-y-gabriel-gallego-subcampeones-en-el-campeonato-de-espana-470-mixto-ser-lanzarote/"
+   ],
+   [
+    "Lanzarote Deportes",
+    "https://lanzarotedeportes.com/andrea-stinga-y-gabriel-gallego-subcampeones-en-el-campeonato-de-espana-470-mixto2026/"
+   ],
+   [
+    "Radio Marca Lanzarote",
+    "https://www.radiomarcalanzarote.com/mas-deportes/nuevo-podio-nacional-para-la-vela-lanzarotena"
+   ]
+  ]
+ },
+ {
+  "slug": "mundial-juvenil-470-2026",
+  "result_id": "junior-worlds-470-2026",
+  "name": {
+   "es": "Mundial Juvenil de 470 2026",
+   "en": "2026 470 Junior World Championship"
+  },
+  "short": {
+   "es": "Gdynia 2026",
+   "en": "Gdynia 2026"
+  },
+  "dates": {
+   "es": "11 – 17 de julio de 2026",
+   "en": "11 – 17 July 2026"
+  },
+  "venue": {
+   "es": "Gdynia (Polonia), dentro de las Gdynia Sailing Days",
+   "en": "Gdynia (Poland), as part of Gdynia Sailing Days"
+  },
+  "sail": "ESP 7",
+  "fleet": 55,
+  "fleet_label": {
+   "es": "equipos de 18 países",
+   "en": "teams from 18 nations"
+  },
+  "headline": {
+   "es": "Mundial Juvenil de 470",
+   "en": "470 Junior Worlds"
+  },
+  "place": 47,
+  "category": {
+   "es": "Juvenil",
+   "en": "Junior"
+  },
+  "races": [
+   [
+    "1Q",
+    "22"
+   ],
+   [
+    "2Q",
+    "22"
+   ],
+   [
+    "3Q",
+    "22"
+   ],
+   [
+    "4Q",
+    "23"
+   ],
+   [
+    "5Q",
+    "(26)"
+   ],
+   [
+    "6F",
+    "17"
+   ],
+   [
+    "7F",
+    "18"
+   ],
+   [
+    "8F",
+    "12"
+   ],
+   [
+    "9F",
+    "11"
+   ],
+   [
+    "10F",
+    "17"
+   ],
+   [
+    "11F",
+    "16"
+   ],
+   [
+    "CF",
+    "20"
+   ]
+  ],
+  "net": 200,
+  "total": 226,
+  "summary": {
+   "es": [
+    "Andrea y Gabriel llevaron su 470 hasta Polonia para disputar el Mundial Juvenil en el Báltico, con 55 equipos de 18 países. Tras cinco mangas de clasificación, la segunda parte del campeonato fue la mejor: en la serie final firmaron un 12.º y un 11.º, sus mejores parciales.",
+    "Cerraron en el puesto 47 con 200 puntos netos. El título fue para los italianos Lisa Vucetti y Vittorio Bonifacio. Ellos mismos resumieron el Mundial como un gran aprendizaje dentro y fuera del agua."
+   ],
+   "en": [
+    "Andrea and Gabriel took their 470 to Poland to race the Junior Worlds in the Baltic, with 55 teams from 18 nations. After five qualifying races, the second half of the event was their best: in the final series they scored a 12th and an 11th, their best races.",
+    "They finished 47th on 200 net points. The title went to Italy's Lisa Vucetti and Vittorio Bonifacio. The crew summed up the championship as a great learning experience on and off the water."
+   ]
+  },
+  "photos": [],
+  "photo_credit": "",
+  "hero": "",
+  "results_url": "https://2026juniorworlds.470.org/en/default/races/race-resultsall",
+  "sources": [
+   [
+    "Clasificación oficial (470 Class)",
+    "https://2026juniorworlds.470.org/en/default/races/race-resultsall"
+   ],
+   [
+    "Sail-World",
+    "https://www.sail-world.com/news/298108/470-Junior-Worlds-2026-at-Gdynia-overall"
+   ],
+   [
+    "Instagram @ag_esp7",
+    "https://www.instagram.com/p/DbC471tOGob/"
+   ]
+  ]
+ },
+ {
+  "slug": "portugal-grand-prix-vilamoura-2026",
+  "result_id": "pgp-vilamoura-2026",
+  "name": {
+   "es": "9.º Portugal Grand Prix · Ronda 1",
+   "en": "9th Portugal Grand Prix · Round 1"
+  },
+  "short": {
+   "es": "Vilamoura 2026",
+   "en": "Vilamoura 2026"
+  },
+  "dates": {
+   "es": "26 – 29 de noviembre de 2026",
+   "en": "26 – 29 November 2026"
+  },
+  "venue": {
+   "es": "Vilamoura (Portugal)",
+   "en": "Vilamoura (Portugal)"
+  },
+  "sail": "ESP 7",
+  "fleet": 42,
+  "fleet_label": {
+   "es": "barcos en 470 Mixto",
+   "en": "boats in the Mixed 470"
+  },
+  "headline": {
+   "es": "Entre la élite olímpica · sub-22",
+   "en": "Among the Olympic elite · U22"
+  },
+  "place": 41,
+  "category": {
+   "es": "Sub-22",
+   "en": "U22"
+  },
+  "races": [
+   [
+    "R1",
+    "(42)"
+   ],
+   [
+    "R2",
+    "39"
+   ],
+   [
+    "R3",
+    "41"
+   ],
+   [
+    "R4",
+    "34"
+   ],
+   [
+    "R5",
+    "36"
+   ],
+   [
+    "R6",
+    "26"
+   ],
+   [
+    "R7",
+    "36"
+   ],
+   [
+    "R8",
+    "33"
+   ]
+  ],
+  "net": 245,
+  "total": 287,
+  "summary": {
+   "es": [
+    "Primera ronda del 9.º Portugal Grand Prix en Vilamoura, que reunió a buena parte de la élite olímpica de 470 Mixto: entre otros, Jordi Xammar y Marta Cardona, y los equipos japonés, suizo, italiano y francés de cabeza.",
+    "Andrea y Gabriel (ESP 7), inscritos en la categoría sub-22, terminaron 41.º de 42 tras ocho mangas y fueron de menos a más: su mejor parcial fue un 26.º en la sexta manga. Ganaron los suizos Yves Mermod y Maja Siegenthaler.",
+    "En la inscripción el barco figura con el patrocinio de CACT Lanzarote («Lanzarote, a unique island»)."
+   ],
+   "en": [
+    "Round 1 of the 9th Portugal Grand Prix in Vilamoura, which brought together much of the Mixed 470 Olympic elite: among others, Jordi Xammar and Marta Cardona, and the leading Japanese, Swiss, Italian and French teams.",
+    "Andrea and Gabriel (ESP 7), entered in the U22 category, finished 41st of 42 after eight races and improved as the event went on: their best race was a 26th in race six. Switzerland's Yves Mermod and Maja Siegenthaler won.",
+    "In the entry list the boat carries the sponsorship of CACT Lanzarote (\"Lanzarote, a unique island\")."
+   ]
+  },
+  "photos": [],
+  "photo_credit": "",
+  "hero": "",
+  "results_url": "https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en",
+  "sources": [
+   [
+    "Clasificación oficial (Vilamoura Sailing)",
+    "https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en"
+   ],
+   [
+    "Lista de inscritos",
+    "https://vilamourasailing.sailti.com/en/default/races/race-inscriptions?text=9PGPR1-en"
+   ],
+   [
+    "Yachts & Yachting",
+    "https://www.yachtsandyachting.com/news/301941/9th-Portugal-Grand-Prix-overall"
+   ]
+  ]
+ }
+]

@@ -6,7 +6,7 @@ import json, html, os, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261211b"
+V = "20261211c"
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
 
@@ -73,14 +73,14 @@ SVG_FILTERS = ('<svg width="0" height="0" style="position:absolute" aria-hidden=
     '<filter id="logo-black-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.2 1.2 1.2 0 -0.2"/></filter>'
     '</defs></svg>')
 
-def page(lang, slug, title, desc, body, home=False):
-    i = PAGES.index(slug)
+def page(lang, slug, title, desc, body, home=False, nav_slug=None):
+    cur = nav_slug if nav_slug is not None else slug
     other = "en" if lang == "es" else "es"
     nav = "".join(
-        f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == slug else ""}>{e(n)}</a>'
+        f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == cur else ""}>{e(n)}</a>'
         for p, n in zip(PAGES, NAV[lang]))
     bar_items = [("", "home", NAV[lang][0]), ("regatas/", "flag", NAV[lang][3]), ("palmares/", "trophy", NAV[lang][4]), ("patrocinio/", "hand", NAV[lang][7])]
-    bar = "".join(f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == slug else ""}>{ICONS[ic]}<span>{e(n)}</span></a>' for p, ic, n in bar_items)
+    bar = "".join(f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == cur else ""}>{ICONS[ic]}<span>{e(n)}</span></a>' for p, ic, n in bar_items)
     switch = (f'<a class="lang" href="{url(other, slug)}" hreflang="{other}" lang="{other}" '
               f'aria-label="{L(lang, "Read in English", "Leer en español")}">{FLAGS[other]}<span>{other.upper()}</span></a>')
     full_title = f"{title} · AG ESP7" if slug else "AG ESP7 · 470 Sailing Team · Lanzarote"
@@ -168,7 +168,7 @@ def result_card(lang, r):
     src = f'<a href="{e(r["source_url"])}" rel="noopener">{e(r["source_name"])}</a>'
     return (f'<article class="card result" data-who="{r["who"]}"><div class="place {cls}" aria-label="{L(lang, "Puesto", "Place")} {pos}">{pos}.º</div>'
             f'<div><h3>{e(r["title"][lang])}</h3><div class="tags">{tag_html}</div><p class="small"><strong>{e(cat)}</strong></p>{note}'
-            f'<p class="src">{L(lang, "Fuente", "Source")}: {src}</p></div></article>')
+            f'<p class="src">{L(lang, "Fuente", "Source")}: {src}</p>' + (f'<p class="small"><a class="ficha" href="{ev_url(lang, EV_BY_RESULT[r["id"]])}">{L(lang, "Ver ficha de la regata", "See regatta details")} →</a></p>' if r["id"] in EV_BY_RESULT else "") + '</div></article>')
 
 def sorted_results():
     dated = sorted([r for r in RESULTS if r["year"]], key=lambda r: (-r["year"], r.get("order", 0)))
@@ -207,6 +207,99 @@ GALLERY = [
     ("otras", "/assets/vela-latina-romerito-celebracion.jpg", {"es": "La tripulación de El Romerito celebra a bordo", "en": "El Romerito's crew celebrating on board"}, {"es": "Vela latina · Celebración a bordo de El Romerito (Gabriel con la tripulación de David Martín)", "en": "Lateen sail · Celebration on board El Romerito (Gabriel with David Martín's crew)"}, "Archivo AG ESP7"),
     ("otras", "/assets/vela-latina-romerito-equipo.jpg", {"es": "Tripulación y equipo de El Romerito junto al barquillo", "en": "El Romerito's crew and team next to the boat"}, {"es": "Vela latina · El equipo de El Romerito junto al barco", "en": "Lateen sail · The El Romerito team with the boat"}, "Archivo AG ESP7"),
 ]
+
+
+EVENTS = json.loads((ROOT / "data" / "events.json").read_text(encoding="utf-8"))
+EV_BY_RESULT = {ev["result_id"]: ev for ev in EVENTS}
+
+
+def ev_url(lang, ev):
+    return url(lang, f"regatas/{ev['slug']}/")
+
+
+def _num(v):
+    return int("".join(ch for ch in v if ch.isdigit()) or 0)
+
+
+def event_card(lang, ev):
+    r = next(x for x in RESULTS if x["id"] == ev["result_id"])
+    bg = f"background-image:url('{ev['hero']}')" if ev["hero"] else ""
+    return (f'<a class="ev-card{" has-photo" if ev["hero"] else ""}" href="{ev_url(lang, ev)}"><span class="ev-bg" style="{bg}"></span>'
+            f'<span class="ev-body"><span class="eyebrow">{e(ev["dates"][lang])}</span><strong>{e(ev["name"][lang])}</strong>'
+            f'<span class="ev-res"><b>{r["place"]}º</b> {e(ev["headline"][lang])}</span><span class="more">{L(lang, "Ver ficha", "See details")} →</span></span></a>')
+
+
+LIGHTBOX = ('<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="{lbl}" aria-hidden="true">'
+            '<span class="lb-count"></span><button class="lb-btn lb-close" type="button" aria-label="{close}">×</button>'
+            '<button class="lb-btn lb-prev" type="button" aria-label="{prev}">‹</button><img src="" alt="">'
+            '<button class="lb-btn lb-next" type="button" aria-label="{next}">›</button><div class="cap"></div></div>')
+
+
+def event_page(lang, ev):
+    r = next(x for x in RESULTS if x["id"] == ev["result_id"])
+    vals = [(lbl, v, v.startswith("(")) for lbl, v in ev["races"]]
+    counted = [_num(v) for _, v, d in vals if not d]
+    best = min(counted)
+    fleet = ev["fleet"]
+    bars = "".join(
+        f'<li class="{"disc" if d else ""}{" best" if (not d and _num(v) == best) else ""}"><span class="bar" style="--h:{max(6, round((fleet - _num(v) + 1) / fleet * 100))}%"><em>{e(v)}</em></span><small>{e(lbl)}</small></li>'
+        for lbl, v, d in vals)
+    if ev["hero"]:
+        hero_html = page_hero(lang, ev["short"][lang], ev["name"][lang], f'{e(ev["dates"][lang])} · {e(ev["venue"][lang])}', ev["hero"])
+    else:
+        hero_html = (f'<section class="page-hero ev-hero-plain"><div class="wrap"><span class="eyebrow">{e(ev["short"][lang])}</span>'
+                     f'<h1>{e(ev["name"][lang])}</h1><p>{e(ev["dates"][lang])} · {e(ev["venue"][lang])}</p></div></section>')
+    photos = ""
+    if ev["photos"]:
+        gal = {g[1]: g for g in GALLERY}
+        figs = "".join(
+            f'<figure data-cat="x"><button type="button" aria-label="{L(lang, "Ampliar", "Enlarge")}: {e(gal[p][2][lang])}"><img src="{p}" data-full="{p}" alt="{e(gal[p][2][lang])}" loading="lazy"></button>'
+            f'<figcaption>{e(gal[p][3][lang])}<small>{L(lang, "Foto", "Photo")}: {e(gal[p][4])}</small></figcaption></figure>'
+            for p in ev["photos"] if p in gal)
+        photos = (f'<section class="block"><div class="wrap"><div class="section-head"><div><span class="eyebrow">{NAV[lang][6]}</span>'
+                  f'<h2>{L(lang, "Fotos de la regata", "Regatta photos")}</h2></div></div><div class="gallery">{figs}</div></div></section>'
+                  + LIGHTBOX.format(lbl=L(lang, "Visor de imágenes", "Image viewer"), close=L(lang, "Cerrar", "Close"),
+                                    prev=L(lang, "Anterior", "Previous"), next=L(lang, "Siguiente", "Next")))
+    others = "".join(event_card(lang, o) for o in EVENTS if o["slug"] != ev["slug"])
+
+    def src_name(n):
+        if lang == "es":
+            return n
+        return n.replace("Clasificación oficial", "Official results").replace("Lista de inscritos", "Entry list")
+    srcs = "".join(f'<li><a href="{e(u)}" rel="noopener">{e(src_name(n))}</a></li>' for n, u in ev["sources"])
+    cls = r["class"] if lang == "es" else r["class"].replace("Mixto", "Mixed")
+    story = "".join(f"<p>{e(x)}</p>" for x in ev["summary"][lang])
+    body = hero_html + f"""
+<section class="block"><div class="wrap ev-top">
+ <div class="ev-result">
+  <span class="rc-top">{e(ev["short"][lang])} · {e(ev["category"][lang])}</span>
+  <span class="ev-big">{r["place"]}<sup>º</sup></span>
+  <strong>{e(ev["headline"][lang])}</strong>
+  <span>{L(lang, "de", "of")} {fleet} {e(ev["fleet_label"][lang])}</span>
+ </div>
+ <dl class="ev-facts">
+  <div><dt>{L(lang, "Vela", "Sail no.")}</dt><dd>{e(ev["sail"])}</dd></div>
+  <div><dt>{L(lang, "Clase", "Class")}</dt><dd>{e(cls)}</dd></div>
+  <div><dt>{L(lang, "Mangas", "Races")}</dt><dd>{len(vals)}</dd></div>
+  <div><dt>{L(lang, "Mejor manga", "Best race")}</dt><dd>{best}º</dd></div>
+  <div><dt>{L(lang, "Puntos netos", "Net points")}</dt><dd>{ev["net"]}</dd></div>
+  <div><dt>{L(lang, "Puntos totales", "Total points")}</dt><dd>{ev["total"]}</dd></div>
+ </dl>
+</div></section>
+<section class="block alt"><div class="wrap">
+ <div class="section-head"><div><span class="eyebrow">{L(lang, "Manga a manga", "Race by race")}</span><h2>{L(lang, "Así fue la regata", "How the regatta went")}</h2></div><p class="muted small">{L(lang, "Puesto en cada manga: cuanto más alta la barra, mejor. Entre paréntesis, la manga descartada.", "Place in each race: the taller the bar, the better. In brackets, the discarded race.")}</p></div>
+ <ol class="race-bars" aria-label="{L(lang, 'Puestos por manga', 'Places by race')}">{bars}</ol>
+</div></section>
+<section class="block"><div class="wrap ev-story">
+ <div><span class="eyebrow">{L(lang, "Crónica", "Report")}</span><h2>{L(lang, "La regata", "The regatta")}</h2>{story}
+ <div class="btn-row"><a class="btn" href="{e(ev["results_url"])}" rel="noopener">{L(lang, "Clasificación oficial", "Official results")} ↗</a><a class="btn navy" href="{url(lang, 'trayectoria/')}#mapa">{L(lang, "Ver en el mapa", "See on the map")}</a></div></div>
+ <aside class="card"><h3>{L(lang, "Fuentes", "Sources")}</h3><ul class="src-list">{srcs}</ul></aside>
+</div></section>
+{photos}
+<section class="block alt"><div class="wrap"><div class="section-head"><div><span class="eyebrow">{L(lang, "Más regatas", "More regattas")}</span><h2>{L(lang, "Otras fichas", "Other regattas")}</h2></div><a class="btn navy" href="{url(lang, 'palmares/')}">{NAV[lang][4]}</a></div><div class="ev-grid">{others}</div></div></section>
+"""
+    desc = f'{ev["name"][lang]}: {ev["headline"][lang]}. {ev["dates"][lang]}, {ev["venue"][lang]}.'
+    return page(lang, f"regatas/{ev['slug']}/", ev["short"][lang], desc, body, nav_slug="regatas/")
 
 
 def map_section(lang):
@@ -380,7 +473,8 @@ def build(lang):
   <div class="btn-row"><a class="btn" href="https://escora.rfgvela.es/results/semana-olimpica-galicia" rel="noopener">{L(lang, 'Clasificación oficial', 'Official results')} ↗</a><a class="btn navy" href="{url(lang, 'actualidad/')}">{L(lang, 'Crónicas', 'Reports')}</a></div></article>
  <article class="card"><span class="eyebrow">{L(lang, 'Próximas regatas', 'Upcoming regattas')}</span><h2>{L(lang, 'Calendario', 'Calendar')}</h2><p>{L(lang, 'Todavía no hay participaciones confirmadas publicadas. Las añadiremos aquí en cuanto se confirmen.', 'No confirmed entries have been published yet. We will add them here as soon as they are confirmed.')}</p><p class="small">{L(lang, 'Última regata internacional: 9.º Portugal Grand Prix, Vilamoura (26–29 nov 2026).', 'Latest international regatta: 9th Portugal Grand Prix, Vilamoura (26–29 Nov 2026).')} <a href="https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en" rel="noopener">{L(lang, 'Clasificación', 'Results')} ↗</a></p><p><a href="{IG}">{L(lang, 'Síguenos en Instagram', 'Follow us on Instagram')} @ag_esp7</a></p><p><a class="btn navy" href="{url(lang, 'trayectoria/')}#mapa">{L(lang, 'Ver el mapa de regatas', 'See the regatta map')}</a></p></article>
 </div></section>
-<section class="block alt"><div class="wrap"><h2>{L(lang, 'Regatas anteriores juntos', 'Previous regattas together')}</h2><div class="results">{''.join(result_card(lang, r) for r in hist)}</div></div></section>
+<section class="block alt"><div class="wrap"><div class="section-head"><div><span class="eyebrow">{L(lang, 'Fichas', 'In detail')}</span><h2>{L(lang, 'Regatas en detalle', 'Regattas in detail')}</h2></div></div><div class="ev-grid">{"".join(event_card(lang, ev) for ev in EVENTS)}</div></div></section>
+<section class="block"><div class="wrap"><h2>{L(lang, 'Regatas anteriores juntos', 'Previous regattas together')}</h2><div class="results">{''.join(result_card(lang, r) for r in hist)}</div></div></section>
 """)
 
     # ---------- PALMARÉS ----------
@@ -504,6 +598,8 @@ def build(lang):
  <p><a href="{PDF_DOSSIER}" target="_blank" rel="noopener">{L(lang, 'Abrir el dossier en otra pestaña', 'Open the dossier in a new tab')} ↗</a>{'' if lang == 'es' else ' — the full dossier is in Spanish.'}</p>
 </div></section>
 """)
+    for ev in EVENTS:
+        out[f"regatas/{ev['slug']}/"] = event_page(lang, ev)
     return out
 
 
@@ -535,7 +631,7 @@ def write_sitemap():
     import datetime
     today = datetime.date.today().isoformat()
     rows = []
-    for slug in PAGES:
+    for slug in PAGES + [f"regatas/{ev['slug']}/" for ev in EVENTS]:
         for lang in ("es", "en"):
             alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="https://agesp7.es{url(l, slug)}"/>' for l in ("es", "en"))
             alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="https://agesp7.es{url("es", slug)}"/>'
