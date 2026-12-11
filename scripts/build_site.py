@@ -2,11 +2,12 @@
 """Genera las páginas (ES + EN) de agesp7.es en dist/.
 Reconstrucción de 12/2026 tras la pérdida del alojamiento original.
 Los datos deportivos están en data/results.json (única fuente)."""
-import json, html, os, pathlib
+import json, html, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261211g"
+V = "20261211h"
+THEME_JS = (DIST / "theme.js").read_text(encoding="utf-8").strip()
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
 
@@ -63,10 +64,22 @@ def L(lang, es, en):
 def url(lang, page):
     return ("/en/" if lang == "en" else "/") + page
 
+def _logo_w(img, h):
+    p = DIST / img.lstrip("/")
+    try:
+        if p.suffix == ".svg":
+            vb = re.search(r'viewBox="[\d.\-]+ [\d.\-]+ ([\d.]+) ([\d.]+)"', p.read_text(encoding="utf-8"))
+            return round(float(vb.group(1)) / float(vb.group(2)) * h)
+        from PIL import Image
+        with Image.open(p) as im:
+            return round(im.width / im.height * h)
+    except Exception:
+        return h
+
 def logo_html(name, img, key, h=64):
     if not img:
         return f'<span class="logo-fallback" aria-hidden="true">{e(name)}</span>'
-    return f'<img class="logo {key}" src="{img}" alt="{e(name)}" height="{h}" loading="lazy">'
+    return f'<img class="logo {key}" src="{img}" alt="" width="{_logo_w(img, h)}" height="{h}" loading="lazy">'
 
 SVG_FILTERS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
     '<filter id="logo-white-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -1.2 -1.2 -1.2 0 3.4"/></filter>'
@@ -82,7 +95,7 @@ def page(lang, slug, title, desc, body, home=False, nav_slug=None):
     bar_items = [("", "home", NAV[lang][0]), ("regatas/", "flag", NAV[lang][3]), ("palmares/", "trophy", NAV[lang][4]), ("patrocinio/", "hand", NAV[lang][7])]
     bar = "".join(f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == cur else ""}>{ICONS[ic]}<span>{e(n)}</span></a>' for p, ic, n in bar_items)
     switch = (f'<a class="lang" href="{url(other, slug)}" hreflang="{other}" lang="{other}" '
-              f'aria-label="{L(lang, "Read in English", "Leer en español")}">{FLAGS[other]}<span>{other.upper()}</span></a>')
+              f'aria-label="{other.upper()} · {L(lang, "Read in English", "Leer en español")}">{FLAGS[other]}<span>{other.upper()}</span></a>')
     full_title = f"{title} · AG ESP7" if slug else "AG ESP7 · 470 Sailing Team · Lanzarote"
     return f"""<!doctype html>
 <html lang="{lang}">
@@ -111,8 +124,8 @@ def page(lang, slug, title, desc, body, home=False, nav_slug=None):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/theme.js?v={V}"></script>
-<link rel="stylesheet" href="/style.css?v={V}">
+<script>{THEME_JS}</script>
+<link rel="stylesheet" href="/style.min.css?v={V}">
 </head>
 <body class="{'home' if home else 'page'}">
 {SVG_FILTERS}
@@ -144,7 +157,7 @@ def page(lang, slug, title, desc, body, home=False, nav_slug=None):
 """
 
 def page_hero(lang, eyebrow, h1, p, img="/assets/sailing-action.jpg"):
-    return f'<section class="page-hero" style="background-image:url(\'{img}\')"><div class="wrap"><span class="eyebrow">{e(eyebrow)}</span><h1>{e(h1)}</h1><p>{p}</p></div></section>'
+    return f'<section class="page-hero"><img class="ph-bg" src="{img}" alt="" fetchpriority="high" decoding="async"><div class="wrap"><span class="eyebrow">{e(eyebrow)}</span><h1>{e(h1)}</h1><p>{p}</p></div></section>'
 
 def sponsor_strip(lang, cards=False):
     items = []
@@ -326,8 +339,6 @@ def map_section(lang):
   <p class="small"><a href="{url(lang, 'palmares/')}">{L(lang, 'Ver el palmarés completo', 'See all results')} →</a></p></div>
  </div>
  <script type="application/json" id="regatta-data">{_json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>
- <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
- <script src="/vendor/leaflet/leaflet.js" defer></script>
 </div></section>
 """
 
@@ -642,7 +653,6 @@ def season_page(lang):
  <div class="section-head"><div><span class="eyebrow">{L(lang, 'El mapa del año', 'The year on a map')}</span><h2>{L(lang, 'Desde Lanzarote', 'From Lanzarote')}</h2></div></div>
  <div id="season-map" class="regatta-map season-map" role="region" aria-label="{L(lang, 'Mapa de la temporada 2026', '2026 season map')}"></div>
  <script type="application/json" id="season-data">{_json.dumps(pins, ensure_ascii=False).replace("</", "<\\/")}</script>
- <link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><script src="/vendor/leaflet/leaflet.js" defer></script>
  <p class="small muted">{L(lang, 'Las líneas unen Lanzarote con cada sede; no representan los viajes reales.', 'Lines join Lanzarote with each venue; they do not show the actual journeys.')}</p>
 </div></section>
 <section class="block"><div class="wrap">
@@ -796,6 +806,7 @@ def build(lang):
   <button class="filter" role="tab" type="button" data-pfilter="gabriel" aria-controls="results-list">Gabriel</button>
   <button class="filter" role="tab" type="button" data-pfilter="juntos" aria-controls="results-list">{L(lang, 'Juntos', 'Together')}</button>
  </div>
+ <h2 class="sr-only">{L(lang, 'Resultados', 'Results')}</h2>
  <p class="counter" id="results-count" aria-live="polite"></p>
  <div class="results" id="results-list" role="tabpanel">{cards}</div>
  <p class="small muted" style="margin-top:2rem">{L(lang, 'Cada resultado corresponde a su clase, categoría y competición; no se suman como medallas de una única categoría. Los resultados sin año documentado en el archivo consultado aparecen al final.', 'Each result belongs to its own class, category and event; they are not added up as medals of a single category. Results without a documented year in the consulted archive appear last.')}</p>
@@ -811,7 +822,7 @@ def build(lang):
     out["actualidad/"] = page(lang, "actualidad/", NAV[lang][5],
         L(lang, "Noticias de AG ESP7, Andrea Stinga y Gabriel Gallego.", "News about AG ESP7, Andrea Stinga and Gabriel Gallego."),
         page_hero(lang, L(lang, "Noticias", "News"), NAV[lang][5], L(lang, "Lo último de la tripulación, siempre con enlace a la fuente.", "The latest from the crew, always linked to the source."), "/assets/sailing.jpg") +
-        f'<section class="block"><div class="wrap"><div class="grid">{news_html}</div></div></section>')
+        f'<section class="block"><div class="wrap"><h2 class="sr-only">{L(lang, "Noticias", "News")}</h2><div class="grid">{news_html}</div></div></section>')
 
     # ---------- GALERÍA ----------
     cats = [("all", L(lang, "Todas", "All")), ("470", "470"), ("420", "420"), ("snipe", "Snipe"), ("optimist", "Optimist"), ("otras", L(lang, "Otras clases", "Other classes"))]
@@ -928,7 +939,7 @@ def optimize_images(html_text):
         v8, v16 = _var(src, 800), _var(src, 1600)
         if not (v8 and v16) or "srcset=" in tag:
             return tag
-        sizes = "100vw" if "hero-bg" in tag else "(max-width: 760px) 100vw, 50vw"
+        sizes = "100vw" if ("hero-bg" in tag or "ph-bg" in tag) else "(max-width: 760px) 100vw, 50vw"
         tag = tag.replace(f'data-full="{src}"', f'data-full="{v16}"')
         return tag.replace(f'src="{src}"', f'src="{v16}" srcset="{v8} 800w, {v16} 1600w" sizes="{sizes}"', 1)
     html_text = _re.sub(r'<img[^>]*?src="(/assets/[^"/]+\.(?:jpg|jpeg|webp|png))"[^>]*>', img, html_text)
@@ -960,6 +971,11 @@ def main():
     (DIST / "404.html").write_text('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AG ESP7</title><link rel="stylesheet" href="/style.css"><body style="display:grid;place-items:center;min-height:100vh;text-align:center"><div><h1>404</h1><p>Página no encontrada · Page not found</p><a class="btn" href="/">agesp7.es</a></div></body></html>', encoding="utf-8")
     write_sitemap()
     write_ics()
+    css = (DIST / "style.css").read_text(encoding="utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r"\s*([{};,>])\s*", r"\1", css).replace(";}", "}")
+    (DIST / "style.min.css").write_text(css.strip() + "\n", encoding="utf-8")
     (DIST / "CNAME").write_text("agesp7.es\n")
     (DIST / ".nojekyll").write_text("")
     print("OK", sum(1 for _ in DIST.rglob("index.html")), "páginas")

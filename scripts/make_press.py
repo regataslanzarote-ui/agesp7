@@ -83,7 +83,7 @@ def main():
         (OUT / fname).write_text(txt, encoding="utf-8")
 
     credits = ["CRÉDITOS / CREDITS", "",
-               "Fotos de esta carpeta: Archivo AG ESP7. Indicad «Foto: Archivo AG ESP7».",
+               "Fotos de esta carpeta: Archivo AG ESP7. Indiquen «Foto: Archivo AG ESP7».",
                "Photos in this folder: AG ESP7 archive. Please credit “Photo: AG ESP7 archive”.", "",
                "Calidad web (proceden de redes sociales): válidas para webs y redes, no para impresión.",
                "Web quality (taken from social media): fine for websites and social media, not for print.", "",

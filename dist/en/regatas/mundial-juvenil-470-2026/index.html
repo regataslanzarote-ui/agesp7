@@ -25,8 +25,13 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/theme.js?v=20261211g"></script>
-<link rel="stylesheet" href="/style.css?v=20261211g">
+<script>(function(){
+  var KEY='ag-esp7-theme',t=null;
+  try{t=localStorage.getItem(KEY)}catch(e){}
+  if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+  document.documentElement.setAttribute('data-theme',t);
+})();</script>
+<link rel="stylesheet" href="/style.min.css?v=20261211h">
 </head>
 <body class="page">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="logo-white-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -1.2 -1.2 -1.2 0 3.4"/></filter><filter id="logo-black-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.2 1.2 1.2 0 -0.2"/></filter></defs></svg>
@@ -36,7 +41,7 @@
  <div class="wrap mainbar">
   <a class="brand" href="/en/" aria-label="AG ESP7 · Home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v26" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M21.5 5.5 33 26H21.5z" fill="currentColor"/><path d="M18.5 9 8.5 26h10z" fill="currentColor" opacity=".75"/><path d="M5 30h30l-3.5 4.5h-23z" fill="currentColor"/><path d="M3 37.5c3 0 3-1.6 6-1.6s3 1.6 6 1.6 3-1.6 6-1.6 3 1.6 6 1.6 3-1.6 6-1.6 3 1.6 4 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg></span><span><strong>AG <em>ESP7</em></strong><small>470 SAILING TEAM · LANZAROTE</small></span></a>
   <nav class="nav" id="site-nav" aria-label="Main"><a href="/en/">Home</a><a href="/en/equipo/">The team</a><a href="/en/trayectoria/">Track record</a><a href="/en/regatas/" aria-current="page">Regattas</a><a href="/en/palmares/">Results</a><a href="/en/actualidad/">News</a><a href="/en/galeria/">Gallery</a><a href="/en/patrocinio/">Sponsorship</a><a href="/en/presentacion/">Presentation</a></nav>
-  <div class="tools"><a class="lang" href="/regatas/mundial-juvenil-470-2026/" hreflang="es" lang="es" aria-label="Leer en español"><svg class="flag" viewBox="0 0 750 500" aria-hidden="true"><path fill="#AA151B" d="M0 0h750v500H0z"/><path fill="#F1BF00" d="M0 125h750v250H0z"/></svg><span>ES</span></a><button class="icon-btn theme-btn" id="theme-toggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg><span class="theme-label" data-dark="Dark mode" data-light="Light mode">Dark mode</span></button><button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+  <div class="tools"><a class="lang" href="/regatas/mundial-juvenil-470-2026/" hreflang="es" lang="es" aria-label="ES · Leer en español"><svg class="flag" viewBox="0 0 750 500" aria-hidden="true"><path fill="#AA151B" d="M0 0h750v500H0z"/><path fill="#F1BF00" d="M0 125h750v250H0z"/></svg><span>ES</span></a><button class="icon-btn theme-btn" id="theme-toggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg><span class="theme-label" data-dark="Dark mode" data-light="Light mode">Dark mode</span></button><button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
  </div>
 </header>
 <main id="main">
@@ -80,6 +85,6 @@
  </div>
 </footer>
 <nav class="mobile-bar" aria-label="Quick links"><a href="/en/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></a><a href="/en/regatas/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 22V3M5 4h12l-2 4 2 4H5"/></svg><span>Regattas</span></a><a href="/en/palmares/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg><span>Results</span></a><a href="/en/patrocinio/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 11l4-4 3 3 5-5M3 13l5 5 3-1 5 4 5-5-4-4"/></svg><span>Sponsorship</span></a></nav>
-<script src="/app.js?v=20261211g" defer></script>
+<script src="/app.js?v=20261211h" defer></script>
 </body>
 </html>

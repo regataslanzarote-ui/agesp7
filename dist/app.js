@@ -22,6 +22,10 @@
     document.addEventListener('click',function(e){ if(nav.classList.contains('open')&&!nav.contains(e.target)&&!menuBtn.contains(e.target)){nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');} });
   }
 
+  /* Cambio de idioma: conservar filtro o sección */
+  var langLink=document.querySelector('a.lang');
+  if(langLink){ langLink.addEventListener('click',function(){ if(location.hash)langLink.href=langLink.href.split('#')[0]+location.hash; }); }
+
   /* Redirecciones de anclas antiguas de Inicio */
   if(isHome&&location.hash){
     var base=EN?'/en/':'/';
@@ -37,14 +41,15 @@
       tabs.forEach(function(t){ var on=t.getAttribute('data-pfilter')===who; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; if(on&&focus)t.focus(); });
       var n=0; cards.forEach(function(c){ var ok=c.getAttribute('data-who')===who; c.hidden=!ok; if(ok)n++; });
       if(counter)counter.textContent=T.results(n);
+      if(history.replaceState&&ready)history.replaceState(null,'',who==='juntos'?location.pathname:'#historia-'+who);
     }
     tabs.forEach(function(t,i){
       t.addEventListener('click',function(){ show(t.getAttribute('data-pfilter')); });
       t.addEventListener('keydown',function(e){ var k=e.key, j=null; if(k==='ArrowRight')j=(i+1)%tabs.length; else if(k==='ArrowLeft')j=(i-1+tabs.length)%tabs.length; else if(k==='Home')j=0; else if(k==='End')j=tabs.length-1; if(j!==null){e.preventDefault();show(tabs[j].getAttribute('data-pfilter'),true);} });
     });
-    var h=location.hash, start='juntos';
+    var ready=false, h=location.hash, start='juntos';
     if(h==='#historia-andrea')start='andrea'; else if(h==='#historia-gabriel')start='gabriel';
-    show(start);
+    show(start); ready=true;
     window.addEventListener('hashchange',function(){ if(location.hash==='#historia-andrea')show('andrea'); else if(location.hash==='#historia-gabriel')show('gabriel'); else if(location.hash==='#historias'||location.hash==='#palmares')show('juntos'); });
   }
 
@@ -58,8 +63,9 @@
       var n=0; figs.forEach(function(f){ var ok=cat==='all'||f.getAttribute('data-cat')===cat; f.hidden=!ok; if(ok)n++; });
       if(gcount)gcount.textContent=(EN?n+(n===1?' image':' images'):n+(n===1?' imagen':' imágenes'));
     }
-    gbtns.forEach(function(b){ b.addEventListener('click',function(){ gshow(b.getAttribute('data-gfilter')); }); });
-    gshow('all');
+    gbtns.forEach(function(b){ b.addEventListener('click',function(){ var c=b.getAttribute('data-gfilter'); gshow(c); if(history.replaceState)history.replaceState(null,'',c==='all'?location.pathname:'#g-'+c); }); });
+    var gh=(location.hash.match(/^#g-([\w-]+)$/)||[])[1];
+    gshow(gh&&gbtns.some(function(b){return b.getAttribute('data-gfilter')===gh;})?gh:'all');
     var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img'), lbCap=lb.querySelector('.cap'), lbCount=lb.querySelector('.lb-count'), list=[], idx=0, opener=null;
     function render(){ var f=list[idx], im=f.querySelector('img'); lbImg.src=im.getAttribute('data-full')||im.src; lbImg.alt=im.alt; lbCap.innerHTML=f.querySelector('figcaption').innerHTML; lbCount.textContent=T.img(idx+1,list.length); }
     function open(f){ list=figs.filter(function(x){return !x.hidden}); idx=list.indexOf(f); opener=f.querySelector('button'); lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); render(); lb.querySelector('.lb-close').focus(); document.body.style.overflow='hidden'; }
@@ -101,6 +107,20 @@
   }
 })();
 
+/* Leaflet solo cuando un mapa se acerca a la pantalla */
+window.agLeaflet=function(el,cb){
+  function load(){
+    if(window.L)return cb();
+    if(!document.getElementById('leaflet-css')){ var l=document.createElement('link'); l.id='leaflet-css'; l.rel='stylesheet'; l.href='/vendor/leaflet/leaflet.css'; document.head.appendChild(l); }
+    var sc=document.getElementById('leaflet-js');
+    if(!sc){ sc=document.createElement('script'); sc.id='leaflet-js'; sc.src='/vendor/leaflet/leaflet.js'; document.head.appendChild(sc); }
+    sc.addEventListener('load',function(){ cb(); });
+  }
+  if(!('IntersectionObserver' in window))return load();
+  var io=new IntersectionObserver(function(en){ if(en.some(function(x){return x.isIntersecting;})){ io.disconnect(); load(); } },{rootMargin:'400px 0px'});
+  io.observe(el);
+};
+
 /* Mapa de regatas (Leaflet) */
 (function(){
   var el=document.getElementById('regatta-map'); if(!el) return;
@@ -133,7 +153,7 @@
     });
     setTimeout(function(){ map.invalidateSize(); map.fitBounds(views.all); },300);
   }
-  if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(e){ if(e[0].isIntersecting){ io.disconnect(); init(); } },{rootMargin:'200px'}); io.observe(el); } else init();
+  window.agLeaflet(el,init);
 })();
 
 /* Calendario: días que faltan / en curso / terminada */
@@ -188,7 +208,7 @@
     fit(); setTimeout(fit,300);
     if(window.ResizeObserver){ new ResizeObserver(function(){ if(!fitted) fit(); else map.invalidateSize(); }).observe(el); }
   }
-  init();
+  window.agLeaflet(el,init);
 })();
 
 /* Compartir */
