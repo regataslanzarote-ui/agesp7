@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install reportlab cairosvg pillow
+      - run: pip install reportlab cairosvg pillow fonttools
       - name: Descargar fotos y logotipos originales
         run: python scripts/fetch_assets.py
       - name: Fotos ligeras e imagen de vista previa
