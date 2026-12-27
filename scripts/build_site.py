@@ -6,7 +6,7 @@ import json, html, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261227b"
+V = "20261227c"
 THEME_JS = (DIST / "theme.js").read_text(encoding="utf-8").strip()
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
@@ -41,6 +41,7 @@ SPONSORS = [
     ("Inox Naval Lanzarote", "https://www.instagram.com/inoxnavallanzarote/", "/assets/inoxnaval-logo.png", ""),
     ("M Sails Lanzarote", "https://www.instagram.com/msails_lanzarote/", "/assets/msails-logo.png", ""),
     ("Hobby Arte Lanzarote", "https://www.instagram.com/hobbyartelz/", "/assets/hobbyarte-logo.png", "key-white"),
+    ("Club de Regatas 4Vientos", "https://www.cr4vientos.com/", "/assets/cr4vientos-logo.png", ""),
 ]
 PDF_CARD = {"es": "/descargas/tarjeta-presentacion-ag-esp7.pdf", "en": "/descargas/presentation-card-ag-esp7-en.pdf"}
 PDF_DOSSIER = "/descargas/dossier-patrocinio-ag-esp7.pdf?v=" + V

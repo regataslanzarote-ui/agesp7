@@ -623,3 +623,9 @@ html[data-theme="dark"] .mobile-bar a[aria-current="page"],html[data-theme="dark
 .sponsor-cards .card strong{max-width:100%;overflow-wrap:break-word}
 .sponsor-cards .card img{max-width:100%}
 .btn[hidden]{display:none}
+/* Apoyos: filas centradas sea cual sea el número de logos */
+.sponsor-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:2rem 1.5rem}
+.sponsor-strip a{flex:0 0 calc(20% - 1.2rem)}
+@media (max-width:980px){.sponsor-strip a{flex-basis:calc(33.33% - 1rem)}}
+@media (max-width:640px){.sponsor-strip a{flex-basis:calc(50% - .75rem)}}
+html[data-theme="dark"] .logo.key-white{mix-blend-mode:normal}

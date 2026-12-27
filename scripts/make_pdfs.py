@@ -39,7 +39,8 @@ SP = [("ASailor", "asailor-logo.png", "https://www.facebook.com/asailor.word"),
       ("Real Club Náutico de Arrecife", "rcna-logo.png", "https://rcna.es/"),
       ("Inox Naval Lanzarote", "inoxnaval-logo.png", "https://www.instagram.com/inoxnavallanzarote/"),
       ("M Sails Lanzarote", "msails-logo.png", "https://www.instagram.com/msails_lanzarote/"),
-      ("Hobby Arte Lanzarote", "hobbyarte-logo.png", "https://www.instagram.com/hobbyartelz/")]
+      ("Hobby Arte Lanzarote", "hobbyarte-logo.png", "https://www.instagram.com/hobbyartelz/"),
+      ("Club de Regatas 4Vientos", "cr4vientos-logo.png", "https://www.cr4vientos.com/")]
 
 # ---------- cifras (igual que en la web) ----------
 _cls = set()
