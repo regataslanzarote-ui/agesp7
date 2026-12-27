@@ -196,7 +196,7 @@ def logos_grid(c, x, y, w, rows=2, cell_h=54, link=True, bg=None):
         if link: c.linkURL(u, (cx + 4, cy, cx + cw - 4, cy + cell_h))
 
 
-def footer(c, n, total=6):
+def footer(c, n, total=7):
     c.setFillColor(NAVY); c.rect(0, 0, W, 30, 0, 1)
     sail(c, M, 6, .45)
     text(c, "AG", M + 22, 11, 11, white, H3)
@@ -385,19 +385,45 @@ def dossier():
     text(c, "Foto: Clara Giraldo / RCNA", W - M, H - 314, 7, MUTED, BODY, align="right")
     footer(c, 4); c.showPage()
 
-    # 5 · Cómo colaborar
+    # 5 · Modalidades
     page_head(c, "Modalidades", "Cómo colaborar")
-    y = H - 122
-    for i, (t, d) in enumerate([("Patrocinador principal / alianza de temporada", "Presencia destacada durante la temporada y acciones conjuntas."),
-                                ("Patrocinador de regata", "Apoyo a una competición concreta: desplazamiento, inscripción o transporte."),
-                                ("Colaborador técnico / material y servicios", "Material, mantenimiento, preparación o servicios profesionales.")]):
-        c.setFillColor(NAVY if i == 0 else GREY); c.roundRect(M, y - 84, W - 2 * M, 84, 12, 0, 1)
-        text(c, f"0{i + 1}", M + 22, y - 56, 38, CORAL, H1)
-        text(c, t, M + 84, y - 36, 18, white if i == 0 else NAVY, H2)
-        text(c, d, M + 84, y - 56, 10, PALE if i == 0 else INK, BODY, width=W - 2 * M - 110)
-        y -= 100
-    y -= 12
-    eyebrow(c, "Pasos", M, y); y -= 28
+    y = H - 116
+    for i, (t, pr, per, d) in enumerate([
+            ("Patrocinador principal", "12.000 €", "por temporada", "Solo uno. Tu logo, el más grande en vela, casco y ropa. Portada de la web, vídeo de temporada y una jornada navegando con el equipo."),
+            ("Patrocinador de una regata", "4.000 €", "por regata", "Haces posible una competición concreta: logo en el casco, publicaciones antes, durante y después, e informe final."),
+            ("Regata o trofeo con tu nombre", "3.000 €", "por evento", "«Trofeo Tu Empresa»: nombre del evento, cartelería, entrega de premios, fotos y vídeo. En pruebas acordadas con el club organizador."),
+            ("Colaborador oficial", "1.000 €", "por temporada", "Logo en la ropa y en la web, y cuatro publicaciones al año."),
+            ("Amigo del equipo", "300 €", "por temporada", "Tu nombre en la web y un agradecimiento en redes."),
+            ("Colaborador técnico", "En especie", "material o servicios", "Material, mantenimiento, preparación o servicios profesionales. La visibilidad se acuerda según lo que aportes.")]):
+        top = i == 0
+        c.setFillColor(NAVY if top else GREY); c.roundRect(M, y - 88, W - 2 * M, 88, 12, 0, 1)
+        text(c, t, M + 20, y - 28, 18, white if top else NAVY, H2)
+        text(c, d, M + 20, y - 46, 9.6, PALE if top else INK, BODY, width=W - 2 * M - 190, lead=13)
+        x = W - M - 20
+        if i < 5: text(c, "DESDE", x, y - 24, 7.5, CORAL if top else RED, BODY_B, align="right")
+        text(c, pr, x, y - 50, 26, white if top else NAVY, H1, align="right")
+        text(c, per, x, y - 66, 8.5, PALE if top else MUTED, BODY, align="right")
+        y -= 97
+    text(c, "Importes orientativos: cada acuerdo se define contigo y se cierra por escrito. La publicidad en el barco y la ropa se ajusta a la normativa de la clase y de cada competición.", M, 58, 8.5, MUTED, BODY, width=W - 2 * M, lead=11)
+    footer(c, 5); c.showPage()
+
+    # 6 · A qué se destina
+    page_head(c, "A qué se destina", "Competir fuera desde una isla")
+    text(c, "Para medirnos con los mejores hay que salir de Canarias: cada regata en la Península o en Europa suma vuelos, barco, alojamiento e inscripción.", M, H - 124, 11, INK, BODY, width=W - 2 * M, lead=15)
+    y = H - 172
+    eyebrow(c, "Coste estimado de una regata fuera · 2 personas, unos 8 días", M, y); y -= 16
+    for i, (a, b) in enumerate([("Vuelos", "600 – 1.000 €"), ("Alojamiento", "900 – 1.500 €"), ("Transporte o alquiler del barco", "1.000 – 2.000 €"), ("Coche", "400 – 700 €"), ("Comidas", "500 – 700 €"), ("Inscripción", "440 – 540 €")]):
+        if i % 2 == 0:
+            c.setFillColor(GREY); c.roundRect(M, y - 28, W - 2 * M, 28, 6, 0, 1)
+        text(c, a, M + 16, y - 18, 11, INK, BODY); text(c, b, W - M - 16, y - 18, 11, NAVY, BODY_B, align="right"); y -= 28
+    y -= 6
+    c.setFillColor(NAVY); c.roundRect(M, y - 46, W - 2 * M, 46, 10, 0, 1)
+    text(c, "Total por regata", M + 16, y - 30, 17, white, H2); text(c, "3.800 – 6.400 €", W - M - 16, y - 31, 22, white, H1, align="right"); y -= 58
+    c.setFillColor(RED); c.roundRect(M, y - 46, W - 2 * M, 46, 10, 0, 1)
+    text(c, "Temporada con seis regatas fuera", M + 16, y - 30, 17, white, H2); text(c, "23.000 – 39.000 €", W - M - 16, y - 31, 22, white, H1, align="right"); y -= 64
+    text(c, "Estimación propia, sin entrenador ni velas nuevas. Inscripción: referencia del Trofeo Princesa Sofía 2024 para barcos de dos tripulantes.", M, y, 8.5, MUTED, BODY, width=W - 2 * M, lead=11)
+    y -= 44
+    eyebrow(c, "Pasos", M, y); y -= 18
     sw = (W - 2 * M - 30) / 4
     for i, s in enumerate(["Elegir objetivos", "Concretar aportación y alcance", "Acordar acciones, fechas y permisos por escrito", "Compartir seguimiento"]):
         x = M + i * (sw + 10)
@@ -405,10 +431,9 @@ def dossier():
         c.setFillColor(RED); c.circle(x + 26, y - 26, 15, 0, 1)
         text(c, str(i + 1), x + 26, y - 32, 16, white, H2, align="center")
         text(c, s, x + 14, y - 60, 10.5, NAVY, BODY_B, width=sw - 26, lead=13.5)
-    text(c, "No hay importes cerrados: cada colaboración se define contigo y se acuerda por escrito.", M, 50, 9, MUTED, BODY)
-    footer(c, 5); c.showPage()
+    footer(c, 6); c.showPage()
 
-    # 6 · Apoyos y contacto
+    # 7 · Apoyos y contacto
     page_head(c, "Nos apoyan", "Gracias por navegar con nosotros")
     logos_grid(c, M, H - 186, W - 2 * M, rows=2, cell_h=72, bg=GREY)
     y = H - 296
@@ -420,13 +445,15 @@ def dossier():
     brand(c, M + 28, 262, 1.0)
     text(c, "Hablemos", M + 28, 208, 38, white, H1)
     text(c, "Cuéntanos tu idea y la convertimos en una propuesta a medida.", M + 28, 186, 10.5, PALE, BODY, width=280)
-    text(c, "WEB", M + 28, 146, 8, CORAL, BODY_B); text(c, "agesp7.es/patrocinio", M + 28, 130, 15, white, H3)
-    c.linkURL("https://agesp7.es/patrocinio/", (M + 28, 124, M + 200, 142))
-    text(c, "INSTAGRAM (MENSAJE DIRECTO)", M + 28, 106, 8, CORAL, BODY_B); text(c, "@ag_esp7", M + 28, 90, 15, white, H3)
-    c.linkURL("https://www.instagram.com/ag_esp7/", (M + 28, 84, M + 120, 102))
+    text(c, "WHATSAPP", M + 28, 150, 8, CORAL, BODY_B); text(c, "+34 633 33 73 83", M + 28, 130, 20, white, H2)
+    c.linkURL("https://wa.me/34633337383", (M + 28, 124, M + 200, 158))
+    text(c, "WEB", M + 28, 106, 8, CORAL, BODY_B); text(c, "agesp7.es/patrocinio", M + 28, 90, 14, white, H3)
+    c.linkURL("https://agesp7.es/patrocinio/", (M + 28, 84, M + 150, 114))
+    text(c, "INSTAGRAM", M + 180, 106, 8, CORAL, BODY_B); text(c, "@ag_esp7", M + 180, 90, 14, white, H3)
+    c.linkURL("https://www.instagram.com/ag_esp7/", (M + 180, 84, M + 260, 114))
     qrcode(c, "https://agesp7.es/presentacion/", W - M - 148, 114, 116)
     text(c, "agesp7.es/presentacion", W - M - 90, 88, 8.5, white, BODY_M, align="center")
-    footer(c, 6); c.showPage(); c.save(); print("OK", f.name)
+    footer(c, 7); c.showPage(); c.save(); print("OK", f.name)
 
 
 if __name__ == "__main__":

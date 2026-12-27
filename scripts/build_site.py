@@ -6,7 +6,7 @@ import json, html, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261227c"
+V = "20261227d"
 THEME_JS = (DIST / "theme.js").read_text(encoding="utf-8").strip()
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
@@ -854,10 +854,16 @@ def build(lang):
 """)
 
     # ---------- PATROCINIO ----------
+    season, event, race = L(lang, "temporada", "season"), L(lang, "evento", "event"), L(lang, "regata", "regatta")
+    eur = lambda n: L(lang, f"{n:,}".replace(",", ".") + " €", f"€{n:,}")
+    frm = L(lang, "Desde", "From")
     modes = [
-        (L(lang, "Patrocinador principal / alianza de temporada", "Main sponsor / season partnership"), L(lang, "Presencia destacada durante la temporada y acciones conjuntas.", "Prominent presence throughout the season and joint activities.")),
-        (L(lang, "Patrocinador de regata", "Regatta sponsor"), L(lang, "Apoyo a una competición concreta: desplazamiento, inscripción o transporte.", "Support for a specific event: travel, entry fee or transport.")),
-        (L(lang, "Colaborador técnico / material y servicios", "Technical partner / equipment and services"), L(lang, "Material, mantenimiento, preparación o servicios profesionales.", "Equipment, maintenance, training or professional services.")),
+        (L(lang, "Patrocinador principal", "Main sponsor"), f"{frm} {eur(12000)} / {season}", L(lang, "Solo uno. Tu logo, el más grande en vela, casco y ropa. Presencia en la portada de la web, vídeo de temporada y una jornada navegando con el equipo.", "Only one. Your logo, the largest on sail, hull and clothing. Presence on our home page, a season video and a day sailing with the team.")),
+        (L(lang, "Patrocinador de una regata", "Regatta sponsor"), f"{frm} {eur(4000)} / {race}", L(lang, "Haces posible una competición concreta: logo en el casco, publicaciones antes, durante y después, e informe final.", "You make one specific event possible: logo on the hull, posts before, during and after, and a final report.")),
+        (L(lang, "Regata o trofeo con tu nombre", "Regatta or trophy in your name"), f"{frm} {eur(3000)} / {event}", L(lang, "«Trofeo Tu Empresa»: nombre del evento, cartelería, entrega de premios, fotos y vídeo. En pruebas acordadas con el club organizador.", "“Your Company Trophy”: event name, posters, prize-giving, photos and video. At events agreed with the organising club.")),
+        (L(lang, "Colaborador oficial", "Official partner"), f"{frm} {eur(1000)} / {season}", L(lang, "Logo en la ropa y en la web, y cuatro publicaciones al año.", "Logo on clothing and website, and four posts a year.")),
+        (L(lang, "Amigo del equipo", "Friend of the team"), f"{frm} {eur(300)} / {season}", L(lang, "Tu nombre en la web y un agradecimiento en redes.", "Your name on the website and a thank-you on social media.")),
+        (L(lang, "Colaborador técnico", "Technical partner"), L(lang, "Material o servicios", "Equipment or services"), L(lang, "Material, mantenimiento, preparación o servicios profesionales. La visibilidad se acuerda según lo que aportes.", "Equipment, maintenance, training or professional services. Visibility is agreed according to your contribution.")),
     ]
     needs = L(lang, ["Desplazamientos", "Transporte del barco", "Inscripciones", "Mantenimiento", "Material", "Preparación deportiva"],
                     ["Travel", "Boat transport", "Entry fees", "Maintenance", "Equipment", "Training"])
@@ -877,7 +883,8 @@ def build(lang):
 </div></section>
 <section class="block alt"><div class="wrap">
  <h2>{L(lang, 'Modalidades', 'Options')}</h2>
- <div class="grid">{''.join(f'<div class="card"><h3>{e(t)}</h3><p>{e(d)}</p></div>' for t, d in modes)}</div>
+ <div class="grid modes">{''.join(f'<div class="card{" main" if k == 0 else ""}"><h3>{e(t)}</h3><p class="price">{e(pr)}</p><p>{e(d)}</p></div>' for k, (t, pr, d) in enumerate(modes))}</div>
+ <p class="muted small">{L(lang, 'Importes orientativos: cada acuerdo se define contigo y se cierra por escrito. La publicidad en el barco y la ropa se ajusta a la normativa de la clase y de cada competición.', 'Indicative amounts: every agreement is defined with you and closed in writing. Advertising on the boat and clothing follows class and event rules.')}</p>
  <h2 style="margin-top:3rem">{L(lang, 'Qué cubre tu apoyo', 'What your support covers')}</h2>
  <div class="tags">{''.join(f'<span class="tag">{e(n)}</span>' for n in needs)}</div>
  <h2 style="margin-top:3rem">{L(lang, 'Cómo lo hacemos', 'How it works')}</h2>
@@ -888,7 +895,7 @@ def build(lang):
   <p class="muted small">{L(lang, 'Rellénalo y se abrirá WhatsApp con el mensaje escrito; solo tendrás que pulsar enviar. Esta web no guarda tus datos.', 'Fill it in and WhatsApp will open with the message written; you just press send. This website does not store your data.')}</p>
   <form class="form" id="sponsor-form" data-wa="{WA_NUM}" novalidate>
    <label>{L(lang, 'Marca o empresa', 'Brand or company')}<input name="brand" autocomplete="organization" required></label>
-   <label>{L(lang, 'Modalidad', 'Option')}<select name="mode">{''.join(f'<option>{e(t)}</option>' for t, _ in modes)}</select></label>
+   <label>{L(lang, 'Modalidad', 'Option')}<select name="mode">{''.join(f'<option>{e(t)}</option>' for t, _, _ in modes)}</select></label>
    <label>{L(lang, 'Idea o propuesta', 'Idea or proposal')}<textarea name="idea" required></textarea></label>
    <button class="btn" type="submit">{L(lang, 'Continuar en WhatsApp', 'Continue on WhatsApp')} ↗</button>
   </form>

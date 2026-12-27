@@ -31,7 +31,7 @@
   if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
   document.documentElement.setAttribute('data-theme',t);
 })();</script>
-<link rel="stylesheet" href="/style.min.css?v=20261227c">
+<link rel="stylesheet" href="/style.min.css?v=20261227d">
 </head>
 <body class="page">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="logo-white-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -1.2 -1.2 -1.2 0 3.4"/></filter><filter id="logo-black-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.2 1.2 1.2 0 -0.2"/></filter></defs></svg>
@@ -57,7 +57,8 @@
 </div></section>
 <section class="block alt"><div class="wrap">
  <h2>Modalidades</h2>
- <div class="grid"><div class="card"><h3>Patrocinador principal / alianza de temporada</h3><p>Presencia destacada durante la temporada y acciones conjuntas.</p></div><div class="card"><h3>Patrocinador de regata</h3><p>Apoyo a una competición concreta: desplazamiento, inscripción o transporte.</p></div><div class="card"><h3>Colaborador técnico / material y servicios</h3><p>Material, mantenimiento, preparación o servicios profesionales.</p></div></div>
+ <div class="grid modes"><div class="card main"><h3>Patrocinador principal</h3><p class="price">Desde 12.000 € / temporada</p><p>Solo uno. Tu logo, el más grande en vela, casco y ropa. Presencia en la portada de la web, vídeo de temporada y una jornada navegando con el equipo.</p></div><div class="card"><h3>Patrocinador de una regata</h3><p class="price">Desde 4.000 € / regata</p><p>Haces posible una competición concreta: logo en el casco, publicaciones antes, durante y después, e informe final.</p></div><div class="card"><h3>Regata o trofeo con tu nombre</h3><p class="price">Desde 3.000 € / evento</p><p>«Trofeo Tu Empresa»: nombre del evento, cartelería, entrega de premios, fotos y vídeo. En pruebas acordadas con el club organizador.</p></div><div class="card"><h3>Colaborador oficial</h3><p class="price">Desde 1.000 € / temporada</p><p>Logo en la ropa y en la web, y cuatro publicaciones al año.</p></div><div class="card"><h3>Amigo del equipo</h3><p class="price">Desde 300 € / temporada</p><p>Tu nombre en la web y un agradecimiento en redes.</p></div><div class="card"><h3>Colaborador técnico</h3><p class="price">Material o servicios</p><p>Material, mantenimiento, preparación o servicios profesionales. La visibilidad se acuerda según lo que aportes.</p></div></div>
+ <p class="muted small">Importes orientativos: cada acuerdo se define contigo y se cierra por escrito. La publicidad en el barco y la ropa se ajusta a la normativa de la clase y de cada competición.</p>
  <h2 style="margin-top:3rem">Qué cubre tu apoyo</h2>
  <div class="tags"><span class="tag">Desplazamientos</span><span class="tag">Transporte del barco</span><span class="tag">Inscripciones</span><span class="tag">Mantenimiento</span><span class="tag">Material</span><span class="tag">Preparación deportiva</span></div>
  <h2 style="margin-top:3rem">Cómo lo hacemos</h2>
@@ -68,7 +69,7 @@
   <p class="muted small">Rellénalo y se abrirá WhatsApp con el mensaje escrito; solo tendrás que pulsar enviar. Esta web no guarda tus datos.</p>
   <form class="form" id="sponsor-form" data-wa="34633337383" novalidate>
    <label>Marca o empresa<input name="brand" autocomplete="organization" required></label>
-   <label>Modalidad<select name="mode"><option>Patrocinador principal / alianza de temporada</option><option>Patrocinador de regata</option><option>Colaborador técnico / material y servicios</option></select></label>
+   <label>Modalidad<select name="mode"><option>Patrocinador principal</option><option>Patrocinador de una regata</option><option>Regata o trofeo con tu nombre</option><option>Colaborador oficial</option><option>Amigo del equipo</option><option>Colaborador técnico</option></select></label>
    <label>Idea o propuesta<textarea name="idea" required></textarea></label>
    <button class="btn" type="submit">Continuar en WhatsApp ↗</button>
   </form>
@@ -77,7 +78,7 @@
   <div class="btn-row"><button class="btn navy" type="button" id="sponsor-copy" hidden>Copiar mensaje</button><a class="btn" id="sponsor-ig" href="https://ig.me/m/ag_esp7" rel="noopener" hidden>Abrir Instagram ↗</a></div>
  </div>
  <div class="card"><h2>Quienes ya nos apoyan</h2><div class="sponsor-cards"><div class="card"><img class="logo key-white" src="/assets/asailor-logo.png" alt="" width="164" height="64" loading="lazy"><strong>ASailor</strong><a href="https://www.facebook.com/asailor.word" rel="noopener">Visitar ↗</a></div><div class="card"><img class="logo key-white" src="/assets/cabildo.jpg" alt="" width="87" height="64" loading="lazy"><strong>Cabildo de Lanzarote</strong><a href="https://www.cabildodelanzarote.com/" rel="noopener">Visitar ↗</a></div><div class="card"><img class="logo " src="/assets/teguise-logo.png" alt="" width="78" height="64" loading="lazy"><strong>Ayuntamiento de Teguise</strong><a href="https://teguise.es/" rel="noopener">Visitar ↗</a></div><div class="card"><img class="logo " src="/assets/cact-logo.svg" alt="" width="70" height="64" loading="lazy"><strong>CACT Lanzarote</strong><a href="https://cactlanzarote.com/" rel="noopener">Visitar ↗</a></div><div class="card"><img class="logo " src="/assets/rcna-logo.png" alt="" width="185" height="64" loading="lazy"><strong>Real Club Náutico de Arrecife</strong><a href="https://rcna.es/" rel="noopener">Visitar ↗</a></div><div class="card"><img class="logo " src="/assets/inoxnaval-logo.png" alt="" width="64" height="64" loading="lazy"><strong>Inox Naval Lanzarote</strong><a href="https://www.instagram.com/inoxnavallanzarote/" rel="noopener">Visitar ↗</a></div><div class="card"><img class="logo " src="/assets/msails-logo.png" alt="" width="64" height="64" loading="lazy"><strong>M Sails Lanzarote</strong><a href="https://www.instagram.com/msails_lanzarote/" rel="noopener">Visitar ↗</a></div><div class="card"><img class="logo key-white" src="/assets/hobbyarte-logo.png" alt="" width="64" height="64" loading="lazy"><strong>Hobby Arte Lanzarote</strong><a href="https://www.instagram.com/hobbyartelz/" rel="noopener">Visitar ↗</a></div><div class="card"><img class="logo " src="/assets/cr4vientos-logo.png" alt="" width="64" height="64" loading="lazy"><strong>Club de Regatas 4Vientos</strong><a href="https://www.cr4vientos.com/" rel="noopener">Visitar ↗</a></div></div>
-  <div class="btn-row"><a class="btn" href="/descargas/dossier-patrocinio-ag-esp7.pdf?v=20261227c">Dossier de patrocinio (PDF, en español)</a><a class="btn navy" href="/presentacion/">Presentación</a></div></div>
+  <div class="btn-row"><a class="btn" href="/descargas/dossier-patrocinio-ag-esp7.pdf?v=20261227d">Dossier de patrocinio (PDF, en español)</a><a class="btn navy" href="/presentacion/">Presentación</a></div></div>
 </div></section>
 
 </main>
@@ -91,6 +92,6 @@
  </div>
 </footer>
 <nav class="mobile-bar" aria-label="Accesos rápidos"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Inicio</span></a><a href="/regatas/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 22V3M5 4h12l-2 4 2 4H5"/></svg><span>Regatas</span></a><a href="/palmares/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg><span>Palmarés</span></a><a href="/patrocinio/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 11l4-4 3 3 5-5M3 13l5 5 3-1 5 4 5-5-4-4"/></svg><span>Patrocinio</span></a></nav>
-<script src="/app.js?v=20261227c" defer></script>
+<script src="/app.js?v=20261227d" defer></script>
 </body>
 </html>
