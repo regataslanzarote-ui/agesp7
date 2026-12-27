@@ -1,9 +1,19 @@
 # AG ESP7 · agesp7.es
 
-Web de Andrea Stinga y Gabriel Gallego (470 Mixto, Lanzarote). Reconstruida el 10/12/2026 tras perderse el alojamiento original en ChatGPT Sites.
+Web oficial de **Andrea Stinga y Gabriel Gallego**, tripulación de 470 Mixto de Lanzarote y subcampeones de España sub-24 en 2026.
 
-- `data/results.json` — palmarés (fuente única; se usa en web y PDF).
-- `data/assets.json` — origen de cada foto/logo. Si sustituyes una imagen en `dist/assets/`, no se vuelve a descargar.
-- `scripts/build_site.py` — genera las 18 páginas ES/EN en `dist/`.
-- `scripts/make_pdfs.py` — tarjeta ES/EN y dossier en `dist/descargas/`.
-- `.github/workflows/publicar.yml` — al subir cambios: descarga imágenes, genera páginas y PDF, y publica en GitHub Pages.
+- Web: https://agesp7.es
+- Patrocinio: https://agesp7.es/patrocinio/
+- Kit de prensa: https://agesp7.es/prensa/
+- Instagram: [@ag_esp7](https://www.instagram.com/ag_esp7/)
+
+## Cómo está hecha
+
+- `data/results.json`: palmarés (fuente única para la web y los PDF).
+- `data/calendar.json`: calendario de la temporada.
+- `data/assets.json`: origen de cada foto o logotipo. Las imágenes que ya están en `dist/assets/` no se vuelven a descargar.
+- `scripts/build_site.py`: genera las páginas en español e inglés en `dist/`.
+- `scripts/make_pdfs.py`: tarjeta de presentación y dossier en `dist/descargas/`.
+- `.github/workflows/publicar.yml`: al subir cambios a `main`, genera todo y lo publica.
+
+Las fotografías y los logotipos pertenecen a sus autores y titulares.

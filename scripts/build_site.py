@@ -91,6 +91,23 @@ SVG_FILTERS = ('<svg width="0" height="0" style="position:absolute" aria-hidden=
     '<filter id="logo-black-key" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.2 1.2 1.2 0 -0.2"/></filter>'
     '</defs></svg>')
 
+def schema(lang):
+    """Datos estructurados (schema.org): quiénes son, deporte, club y redes."""
+    import json as _j
+    club = {"@type": "SportsOrganization", "name": "Real Club Náutico de Arrecife", "url": "https://rcna.es/"}
+    def who(i, name, role, fb):
+        return {"@type": "Person", "@id": f"https://agesp7.es/#{i}", "name": name, "jobTitle": role,
+                "url": "https://agesp7.es" + url(lang, "equipo/"), "memberOf": club, "sameAs": [fb]}
+    team = {"@type": "SportsTeam", "@id": "https://agesp7.es/#team", "name": "AG ESP7", "sport": L(lang, "Vela (470 Mixto)", "Sailing (Mixed 470)"),
+            "url": "https://agesp7.es/", "logo": "https://agesp7.es/prensa/ag-esp7-logo.svg", "image": f"https://agesp7.es/assets/og-{lang}.jpg",
+            "description": L(lang, "Tripulación de 470 Mixto de Lanzarote, subcampeona de España sub-24 en 2026.", "Mixed 470 crew from Lanzarote, Spanish U24 runners-up in 2026."),
+            "location": {"@type": "Place", "name": "Lanzarote, Islas Canarias"}, "memberOf": club, "sameAs": [IG],
+            "athlete": [who("andrea", "Andrea Stinga", L(lang, "Regatista, patrona de 470", "Sailor, 470 helm"), FB_A),
+                        who("gabriel", "Gabriel Gallego", L(lang, "Regatista, tripulante de 470", "Sailor, 470 crew"), FB_G)]}
+    site = {"@type": "WebSite", "name": "AG ESP7", "url": "https://agesp7.es/", "inLanguage": ["es", "en"], "about": {"@id": "https://agesp7.es/#team"}}
+    data = {"@context": "https://schema.org", "@graph": [team, site]}
+    return '<script type="application/ld+json">' + _j.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
 def page(lang, slug, title, desc, body, home=False, nav_slug=None):
     cur = nav_slug if nav_slug is not None else slug
     other = "en" if lang == "es" else "es"
@@ -101,7 +118,7 @@ def page(lang, slug, title, desc, body, home=False, nav_slug=None):
     bar = "".join(f'<a href="{url(lang, p)}"{" aria-current=\"page\"" if p == cur else ""}>{ICONS[ic]}<span>{e(n)}</span></a>' for p, ic, n in bar_items)
     switch = (f'<a class="lang" href="{url(other, slug)}" hreflang="{other}" lang="{other}" '
               f'aria-label="{other.upper()} · {L(lang, "Read in English", "Leer en español")}">{FLAGS[other]}<span>{other.upper()}</span></a>')
-    full_title = f"{title} · AG ESP7" if slug else "AG ESP7 · 470 Sailing Team · Lanzarote"
+    full_title = f"{title} · AG ESP7" if slug else L(lang, "Andrea Stinga y Gabriel Gallego · 470 Mixto, Lanzarote | AG ESP7", "Andrea Stinga & Gabriel Gallego · Mixed 470, Lanzarote | AG ESP7")
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -127,6 +144,7 @@ def page(lang, slug, title, desc, body, home=False, nav_slug=None):
 <meta name="twitter:image" content="https://agesp7.es/assets/og-{lang}.jpg">
 <meta property="og:locale" content="{L(lang, 'es_ES', 'en_GB')}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{schema(lang) if slug in ("", "equipo/") else ""}
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>{THEME_JS}</script>
