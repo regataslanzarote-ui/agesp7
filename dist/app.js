@@ -87,7 +87,7 @@
     rv.forEach(function(el,i){ el.classList.add('reveal'); el.style.transitionDelay=(i%4)*70+'ms'; io.observe(el); });
   }
 
-  /* Formulario de patrocinio (local → Instagram) */
+  /* Formulario de patrocinio (abre WhatsApp; alternativa: copiar e Instagram) */
   var form=document.getElementById('sponsor-form');
   if(form){
     var out=document.getElementById('sponsor-msg'), st=document.getElementById('sponsor-status'), copyBtn=document.getElementById('sponsor-copy'), ig=document.getElementById('sponsor-ig');
@@ -98,7 +98,8 @@
       return EN?('Hello AG ESP7! 👋\nBrand/company: '+b+'\nType of support: '+m+'\nIdea: '+i+'\n\nWe would like to talk about supporting Andrea Stinga and Gabriel Gallego. ⛵')
                :('¡Hola, AG ESP7! 👋\nMarca/empresa: '+b+'\nModalidad: '+m+'\nIdea: '+i+'\n\nNos gustaría hablar sobre cómo apoyar a Andrea Stinga y Gabriel Gallego. ⛵');
     }
-    form.addEventListener('submit',function(e){ e.preventDefault(); var t=build(); if(!t)return; out.textContent=t; out.hidden=false; copyBtn.hidden=false; ig.hidden=false; copyBtn.focus(); });
+    form.addEventListener('submit',function(e){ e.preventDefault(); var t=build(); if(!t)return; out.textContent=t; out.hidden=false; copyBtn.hidden=false; ig.hidden=false;
+      var a=document.createElement('a'); a.href='https://wa.me/'+form.dataset.wa+'?text='+encodeURIComponent(t); a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); });
     copyBtn.addEventListener('click',function(){
       var t=out.textContent;
       function ok(){ st.textContent=T.copied; } function ko(){ st.textContent=T.copyFail; var r=document.createRange(); r.selectNodeContents(out); var s=getSelection(); s.removeAllRanges(); s.addRange(r); }

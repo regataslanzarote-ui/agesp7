@@ -6,7 +6,7 @@ import json, html, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261211h"
+V = "20261227b"
 THEME_JS = (DIST / "theme.js").read_text(encoding="utf-8").strip()
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
@@ -26,6 +26,10 @@ NAV = {
     "en": ["Home", "The team", "Track record", "Regattas", "Results", "News", "Gallery", "Sponsorship", "Presentation"],
 }
 IG = "https://www.instagram.com/ag_esp7/"
+WA_NUM, WA_TXT = "34633337383", "+34 633 33 73 83"
+def wa(lang):
+    from urllib.parse import quote
+    return f"https://wa.me/{WA_NUM}?text=" + quote("¡Hola, AG ESP7! Me gustaría hablar sobre patrocinio." if lang == "es" else "Hello AG ESP7! I would like to talk about sponsorship.")
 FB_A = "https://www.facebook.com/andrea.stingagonzalez"
 FB_G = "https://www.facebook.com/gabriel.gallego.391"
 SPONSORS = [
@@ -144,7 +148,7 @@ def page(lang, slug, title, desc, body, home=False, nav_slug=None):
 <footer class="site-footer">
  <div class="wrap">
   <div class="f-brand"><a class="brand" href="{url(lang, '')}"><span class="brand-mark">{ICONS['sail']}</span><span><strong>AG <em>ESP7</em></strong><small>470 SAILING TEAM · LANZAROTE</small></span></a><p>Andrea Stinga · Gabriel Gallego<br>{L(lang, 'Club de referencia', 'Home club')}: <a href="https://rcna.es/">Real Club Náutico de Arrecife</a></p><p class="coords">28° 57′ N · 13° 32′ W</p></div>
-  <div><strong>{L(lang, 'Síguenos', 'Follow us')}</strong><a href="{IG}">Instagram @ag_esp7</a><a href="{FB_A}">Facebook Andrea</a><a href="{FB_G}">Facebook Gabriel</a></div>
+  <div><strong>{L(lang, 'Contacto y redes', 'Contact and social')}</strong><a href="https://wa.me/{WA_NUM}" rel="noopener">WhatsApp {WA_TXT}</a><a href="{IG}">Instagram @ag_esp7</a><a href="{FB_A}">Facebook Andrea</a><a href="{FB_G}">Facebook Gabriel</a></div>
   <div><strong>{L(lang, 'Explora', 'Explore')}</strong><a href="{url(lang, 'palmares/')}">{NAV[lang][4]}</a><a href="{url(lang, 'regatas/')}">{NAV[lang][3]}</a><a href="{url(lang, 'galeria/')}">{NAV[lang][6]}</a><a href="{url(lang, 'temporada-2026/')}">{L(lang, 'Temporada 2026', '2026 season')}</a><a href="{url(lang, 'calendario/')}">{L(lang, 'Calendario 2027', '2027 calendar')}</a></div>
   <div><strong>{L(lang, 'Colabora', 'Support us')}</strong><a href="{url(lang, 'patrocinio/')}">{L(lang, 'Propuestas de patrocinio', 'Sponsorship proposals')}</a><a href="{url(lang, 'presentacion/')}">{L(lang, 'Presentación y dossier', 'Presentation and dossier')}</a><a href="{url(lang, 'prensa/')}">{L(lang, 'Kit de prensa', 'Press kit')}</a></div>
   <p class="copy">© 2026 AG ESP7. {L(lang, 'Fotografías y logotipos pertenecen a sus autores y titulares; créditos indicados en cada imagen.', 'Photos and logos belong to their authors and owners; credits shown with each image.')}</p>
@@ -345,7 +349,7 @@ def map_section(lang):
 def news_items(lang):
     return [
         ("29/11/2026", L(lang, "En Vilamoura, con la élite olímpica del 470 Mixto", "In Vilamoura, among the Mixed 470 Olympic elite"),
-         L(lang, "Andrea y Gabriel (ESP 7) compitieron en la Ronda 1 del 9.º Portugal Grand Prix, del 26 al 29 de noviembre, en una flota de 42 tripulaciones de nivel olímpico. Terminaron 41.º en la categoría sub-22, con un 26.º como mejor manga.", "Andrea and Gabriel (ESP 7) raced Round 1 of the 9th Portugal Grand Prix, 26–29 November, in a fleet of 42 Olympic-level crews. They finished 41st in the U22 category, with a 26th as their best race."),
+         L(lang, "Andrea y Gabriel (ESP 7) compitieron en la Ronda 1 del 9.º Portugal Grand Prix, del 26 al 29 de noviembre, en una flota de 42 tripulaciones de nivel olímpico. Inscritos como sub-22, terminaron 41.º de 42 en la general, con un 26.º como mejor manga.", "Andrea and Gabriel (ESP 7) raced Round 1 of the 9th Portugal Grand Prix, 26–29 November, in a fleet of 42 Olympic-level crews. Entered as a U22 crew, they finished 41st of 42 overall, with a 26th as their best race."),
          [("Vilamoura Sailing", "https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en"), ("Yachts & Yachting", "https://www.yachtsandyachting.com/news/301941/9th-Portugal-Grand-Prix-overall")]),
         ("04/11/2026", L(lang, "Subcampeones de España sub-24 en 470 Mixto", "Spanish U24 runners-up in the Mixed 470"),
          L(lang, "Andrea y Gabriel terminan 4.º en la general y 2.º sub-24 del Campeonato de España de 470 Mixto en Vilagarcía de Arousa, tras nueve mangas y 31 puntos.", "Andrea and Gabriel finish 4th overall and 2nd U24 at the Spanish Mixed 470 Championship in Vilagarcía de Arousa, after nine races and 31 points."),
@@ -729,7 +733,7 @@ def build(lang):
 </div></section>
 <section class="block"><div class="wrap">
  <div class="cta"><div><span class="eyebrow">{NAV[lang][7]}</span><h2>{L(lang, '¿Tu marca sube a bordo?', 'Will your brand come aboard?')}</h2><p>{L(lang, 'Buscamos apoyos para desplazamientos, transporte del barco, inscripciones, material y preparación.', 'We are looking for support for travel, boat transport, entry fees, equipment and training.')}</p></div>
- <div class="btn-row"><a class="btn" href="{url(lang, 'patrocinio/')}">{L(lang, 'Ver propuestas', 'See proposals')}</a><a class="btn ghost" href="{PDF_DOSSIER}">{L(lang, 'Descargar dossier', 'Download dossier')}</a><a class="btn ghost" href="{url(lang, 'presentacion/')}">{L(lang, 'Tarjeta de presentación', 'Presentation card')}</a></div></div>
+ <div class="btn-row"><a class="btn" href="{url(lang, 'patrocinio/')}">{L(lang, 'Ver propuestas', 'See proposals')}</a><a class="btn ghost" href="{wa(lang)}" target="_blank" rel="noopener">WhatsApp ↗</a><a class="btn ghost" href="{PDF_DOSSIER}">{L(lang, 'Descargar dossier', 'Download dossier')}</a><a class="btn ghost" href="{url(lang, 'presentacion/')}">{L(lang, 'Tarjeta de presentación', 'Presentation card')}</a></div></div>
 </div></section>
 """, home=True)
 
@@ -860,7 +864,7 @@ def build(lang):
                     ["Choose objectives", "Define contribution and scope", "Agree actions, dates and permissions in writing", "Share follow-up"])
     out["patrocinio/"] = page(lang, "patrocinio/", NAV[lang][7],
         L(lang, "Apoya a AG ESP7: modalidades de patrocinio y colaboración con la tripulación de 470 Mixto de Lanzarote.", "Support AG ESP7: sponsorship and partnership options with Lanzarote's Mixed 470 crew."),
-        page_hero(lang, L(lang, "Tu marca a bordo", "Your brand on board"), NAV[lang][7], L(lang, "Una tripulación joven de Lanzarote, con resultados nacionales y un proyecto olímpico en 470 Mixto.", "A young crew from Lanzarote with national results and an Olympic-class project in the Mixed 470."), "/assets/sailing.jpg") + f"""
+        page_hero(lang, L(lang, "Tu marca a bordo", "Your brand on board"), NAV[lang][7], L(lang, "Una tripulación joven de Lanzarote, con resultados nacionales y un proyecto olímpico en 470 Mixto.", "A young crew from Lanzarote with national results and an Olympic-class project in the Mixed 470."), "/assets/sailing.jpg").replace('</div></section>', f'<div class="btn-row"><a class="btn" href="{wa(lang)}" target="_blank" rel="noopener">{L(lang, "Escríbenos por WhatsApp", "Message us on WhatsApp")} ↗</a></div></div></section>') + f"""
 <section class="block"><div class="wrap">
  <h2>{L(lang, 'Qué ofrecemos', 'What we offer')}</h2>
  <div class="grid">
@@ -880,12 +884,12 @@ def build(lang):
 </div></section>
 <section class="block"><div class="wrap grid-2">
  <div class="card"><h2>{L(lang, 'Cuéntanos tu idea', 'Tell us your idea')}</h2>
-  <p class="muted small">{L(lang, 'El formulario prepara un mensaje en tu navegador. No se envía automáticamente: cópialo y mándalo por mensaje directo a @ag_esp7 en Instagram.', 'The form prepares a message in your browser. It is not sent automatically: copy it and send it as a direct message to @ag_esp7 on Instagram.')}</p>
-  <form class="form" id="sponsor-form" novalidate>
+  <p class="muted small">{L(lang, 'Rellénalo y se abrirá WhatsApp con el mensaje escrito; solo tendrás que pulsar enviar. Esta web no guarda tus datos.', 'Fill it in and WhatsApp will open with the message written; you just press send. This website does not store your data.')}</p>
+  <form class="form" id="sponsor-form" data-wa="{WA_NUM}" novalidate>
    <label>{L(lang, 'Marca o empresa', 'Brand or company')}<input name="brand" autocomplete="organization" required></label>
    <label>{L(lang, 'Modalidad', 'Option')}<select name="mode">{''.join(f'<option>{e(t)}</option>' for t, _ in modes)}</select></label>
    <label>{L(lang, 'Idea o propuesta', 'Idea or proposal')}<textarea name="idea" required></textarea></label>
-   <button class="btn" type="submit">{L(lang, 'Preparar mensaje', 'Prepare message')}</button>
+   <button class="btn" type="submit">{L(lang, 'Continuar en WhatsApp', 'Continue on WhatsApp')} ↗</button>
   </form>
   <p class="status" id="sponsor-status" aria-live="polite"></p>
   <div class="out" id="sponsor-msg" hidden></div>
