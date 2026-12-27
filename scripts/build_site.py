@@ -6,7 +6,7 @@ import json, html, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261227e"
+V = "20261227f"
 THEME_JS = (DIST / "theme.js").read_text(encoding="utf-8").strip()
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
@@ -199,6 +199,9 @@ GALLERY = [
     ("470", "/assets/sailing-action.jpg", {"es": "La tripulación AG ESP7 en plena navegación en 470", "en": "The AG ESP7 crew sailing the 470"}, {"es": "Campeonato de España 470 Mixto 2026", "en": "Spanish Mixed 470 Championship 2026"}, "Clara Giraldo / RCNA"),
     ("470", "/assets/team.jpg", {"es": "El 470 de AG ESP7 en la ría de Arousa", "en": "The AG ESP7 470 in the Arousa estuary"}, {"es": "Campeonato de España 470 Mixto 2026", "en": "Spanish Mixed 470 Championship 2026"}, "Clara Giraldo / RCNA"),
     ("470", "/assets/podium.jpg", {"es": "Podio sub-24 del Campeonato de España de 470 Mixto", "en": "U24 podium at the Spanish Mixed 470 Championship"}, {"es": "Subcampeones de España sub-24, 2026", "en": "Spanish U24 runners-up, 2026"}, "Clara Giraldo / RCNA"),
+    ("470", "/assets/470-de-espaldas-2026.jpg", {"es": "Andrea al timón y Gabriel colgado del trapecio, vistos desde atrás, con otro 470 al fondo", "en": "Andrea at the helm and Gabriel out on the trapeze, seen from behind, with another 470 in the background"}, {"es": "Regata de 470 Mixto, 2026", "en": "Mixed 470 racing, 2026"}, {"es": "facilitada por el equipo", "en": "supplied by the team"}),
+    ("470", "/assets/medalla-espana-470-2026.jpg", {"es": "Andrea Stinga y Gabriel Gallego con sus medallas junto al mar", "en": "Andrea Stinga and Gabriel Gallego wearing their medals by the sea"}, {"es": "Medallas del Campeonato de España 470 Mixto 2026, Vilagarcía de Arousa", "en": "Medals from the Spanish Mixed 470 Championship 2026, Vilagarcía de Arousa"}, "Instagram @ag_esp7"),
+    ("470", "/assets/470-trapecio-2026.jpg", {"es": "Gabriel y Andrea colgados por la borda del 470, con salpicaduras en el casco", "en": "Gabriel and Andrea leaning out over the side of the 470, with spray along the hull"}, {"es": "Navegando en 470 Mixto, 2026", "en": "Sailing the Mixed 470, 2026"}, "Instagram @ag_esp7"),
     ("420", "/assets/equipo-420-mixto-2022.jpg", {"es": "Tripulaciones campeonas de Canarias de 420 en 2022", "en": "Canary Islands 420 champion crews, 2022"}, {"es": "Campeonato de Canarias de 420, 2022", "en": "Canary Islands 420 Championship, 2022"}, "Crónicas de Lanzarote"),
     ("420", "/assets/420-regata.jpg", {"es": "Un 420 navegando con viento y ola", "en": "A 420 sailing in wind and waves"}, {"es": "Regata de 420", "en": "420 regatta"}, "Archivo AG ESP7"),
     ("420", "/assets/420-spinnaker.jpg", {"es": "Un 420 con spinnaker rojo planeando con viento fuerte", "en": "A 420 planing under red spinnaker in strong wind"}, {"es": "Regata de 420 con spinnaker", "en": "420 race under spinnaker"}, "Archivo AG ESP7"),
@@ -352,12 +355,20 @@ NEWS_IMG = {
     "17/12/2026": ("/assets/cabildo-deportes-2026.jpg",
         {"es": "Andrea Stinga, Juan Monzón y Gabriel Gallego sostienen un banderín del Servicio Insular de Deportes del Cabildo de Lanzarote", "en": "Andrea Stinga, Juan Monzón and Gabriel Gallego holding a pennant from the Lanzarote Cabildo's sports service"},
         {"es": "Foto facilitada por el equipo", "en": "Photo supplied by the team"}),
+    "16/11/2026": ("/assets/teguise-gabriel-2026.jpg",
+        {"es": "Alejandro Ramírez Doblado y Gabriel Gallego muestran la medalla del Campeonato de España", "en": "Alejandro Ramírez Doblado and Gabriel Gallego showing the Spanish Championship medal"},
+        {"es": "Foto: Instagram @ag_esp7", "en": "Photo: Instagram @ag_esp7"}),
+    "04/11/2026": ("/assets/medalla-espana-470-2026.jpg",
+        {"es": "Andrea Stinga y Gabriel Gallego con sus medallas de subcampeones de España sub-24", "en": "Andrea Stinga and Gabriel Gallego wearing their Spanish U24 silver medals"},
+        {"es": "Foto: Instagram @ag_esp7", "en": "Photo: Instagram @ag_esp7"}),
 }
 def news_photo(lang, d, credit=True):
     if d not in NEWS_IMG: return ""
     src, alt, cr = NEWS_IMG[d]
     cap = f'<figcaption>{e(cr[lang])}</figcaption>' if credit else ""
-    return f'<figure class="news-photo"><img src="{src}" alt="{e(alt[lang])}" width="1080" height="720" loading="lazy">{cap}</figure>'
+    from PIL import Image as _I
+    with _I.open(DIST / src.lstrip("/")) as im: w, h = im.size
+    return f'<figure class="news-photo"><img src="{src}" alt="{e(alt[lang])}" width="{w}" height="{h}" loading="lazy">{cap}</figure>'
 
 def news_items(lang):
     return [
@@ -776,7 +787,7 @@ def build(lang):
   <div class="links-inline"><a class="btn navy" href="{url(lang, 'palmares/')}#historia-gabriel">{L(lang, 'Palmarés de Gabriel', "Gabriel's results")}</a><a class="btn ghost" href="{FB_G}" rel="noopener">Facebook</a></div>
  </div></article>
 </div></div></section>
-<section class="block alt"><div class="wrap"><div class="card"><h2>{L(lang, 'Juntos en el barco', 'Together on board')}</h2><p>{L(lang, 'Andrea y Gabriel compiten juntos desde el 420, pasaron por el Snipe —con un Mundial juvenil en Miami en 2024— y hoy navegan en 470 Mixto, clase olímpica. Su club de referencia es el Real Club Náutico de Arrecife.', 'Andrea and Gabriel have raced together since the 420, moved on to the Snipe —including the 2024 Junior Worlds in Miami— and now sail the Olympic Mixed 470. Their home club is Real Club Náutico de Arrecife.')}</p><a class="btn" href="{url(lang, 'trayectoria/')}">{L(lang, 'Ver trayectoria', 'See track record')}</a></div></div></section>
+<section class="block alt"><div class="wrap"><div class="card together"><img src="/assets/medalla-espana-470-2026.jpg" alt="{L(lang, 'Andrea Stinga y Gabriel Gallego con sus medallas en Vilagarcía de Arousa', 'Andrea Stinga and Gabriel Gallego with their medals in Vilagarcía de Arousa')}" width="508" height="508" loading="lazy"><div><h2>{L(lang, 'Juntos en el barco', 'Together on board')}</h2><p>{L(lang, 'Andrea y Gabriel compiten juntos desde el 420, pasaron por el Snipe —con un Mundial juvenil en Miami en 2024— y hoy navegan en 470 Mixto, clase olímpica. Su club de referencia es el Real Club Náutico de Arrecife.', 'Andrea and Gabriel have raced together since the 420, moved on to the Snipe —including the 2024 Junior Worlds in Miami— and now sail the Olympic Mixed 470. Their home club is Real Club Náutico de Arrecife.')}</p><a class="btn" href="{url(lang, 'trayectoria/')}">{L(lang, 'Ver trayectoria', 'See track record')}</a></div></div></div></section>
 """)
 
     # ---------- TRAYECTORIA ----------
@@ -851,7 +862,7 @@ def build(lang):
     cats = [("all", L(lang, "Todas", "All")), ("470", "470"), ("420", "420"), ("snipe", "Snipe"), ("optimist", "Optimist"), ("otras", L(lang, "Otras clases", "Other classes"))]
     figs = "".join(
         f'<figure data-cat="{c}"><button type="button" aria-label="{L(lang, "Ampliar", "Enlarge")}: {e(alt[lang])}"><img src="{src}" data-full="{src}" alt="{e(alt[lang])}" loading="lazy"></button>'
-        f'<figcaption>{e(cap[lang])}<small>{L(lang, "Foto", "Photo")}: {e(cr)}</small></figcaption></figure>'
+        f'<figcaption>{e(cap[lang])}<small>{L(lang, "Foto", "Photo")}: {e(cr if isinstance(cr, str) else cr[lang])}</small></figcaption></figure>'
         for c, src, alt, cap, cr in GALLERY)
     out["galeria/"] = page(lang, "galeria/", NAV[lang][6],
         L(lang, "Galería de fotos de AG ESP7 por clases: 470, 420, Snipe y otras.", "AG ESP7 photo gallery by class: 470, 420, Snipe and others."),

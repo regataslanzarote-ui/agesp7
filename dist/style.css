@@ -636,6 +636,9 @@ html[data-theme="dark"] .modes .price{color:var(--pink)}
 .modes .card.main{border:2px solid var(--red)}
 /* Foto en noticias */
 .news-photo{margin:0 0 1rem}
-.news-photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px}
+.news-photo img{display:block;width:100%;height:auto;object-fit:cover;border-radius:10px}
 .news-photo figcaption{font-size:.78rem;color:var(--muted);margin-top:.35rem}
 .news-home:has(.news-photo) .news-card:not(:has(.news-photo)) p{-webkit-line-clamp:11}
+.together{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:2rem;align-items:center}
+.together img{display:block;width:100%;height:auto;border-radius:12px}
+@media (max-width:760px){.together{grid-template-columns:minmax(0,1fr)}}
