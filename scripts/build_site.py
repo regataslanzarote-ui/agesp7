@@ -6,7 +6,7 @@ import json, html, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261227d"
+V = "20261227e"
 THEME_JS = (DIST / "theme.js").read_text(encoding="utf-8").strip()
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
@@ -347,8 +347,23 @@ def map_section(lang):
 </div></section>
 """
 
+# Fotos de noticias: fecha → (archivo, texto alternativo ES/EN, crédito ES/EN)
+NEWS_IMG = {
+    "17/12/2026": ("/assets/cabildo-deportes-2026.jpg",
+        {"es": "Andrea Stinga, Juan Monzón y Gabriel Gallego sostienen un banderín del Servicio Insular de Deportes del Cabildo de Lanzarote", "en": "Andrea Stinga, Juan Monzón and Gabriel Gallego holding a pennant from the Lanzarote Cabildo's sports service"},
+        {"es": "Foto facilitada por el equipo", "en": "Photo supplied by the team"}),
+}
+def news_photo(lang, d, credit=True):
+    if d not in NEWS_IMG: return ""
+    src, alt, cr = NEWS_IMG[d]
+    cap = f'<figcaption>{e(cr[lang])}</figcaption>' if credit else ""
+    return f'<figure class="news-photo"><img src="{src}" alt="{e(alt[lang])}" width="1080" height="720" loading="lazy">{cap}</figure>'
+
 def news_items(lang):
     return [
+        ("17/12/2026", L(lang, "El Cabildo de Lanzarote respalda a Andrea y Gabriel", "The Cabildo of Lanzarote backs Andrea and Gabriel"),
+         L(lang, "El consejero de Deportes del Cabildo, Juan Monzón, recibió a la tripulación en el Servicio Insular de Deportes, que les dedicó un banderín en agradecimiento a su compromiso con el deporte lanzaroteño. Gabriel ha agradecido públicamente al Servicio Insular su apoyo y patrocinio, y su apuesta por los deportistas de la isla.", "The Cabildo's councillor for Sports, Juan Monzón, welcomed the crew at the island's sports service, which presented them with a pennant in thanks for their commitment to sport in Lanzarote. Gabriel has publicly thanked the service for its support and sponsorship, and for its commitment to the island's athletes."),
+         [("Facebook Gabriel Gallego", FB_G)]),
         ("29/11/2026", L(lang, "En Vilamoura, con la élite olímpica del 470 Mixto", "In Vilamoura, among the Mixed 470 Olympic elite"),
          L(lang, "Andrea y Gabriel (ESP 7) compitieron en la Ronda 1 del 9.º Portugal Grand Prix, del 26 al 29 de noviembre, en una flota de 42 tripulaciones de nivel olímpico. Inscritos como sub-22, terminaron 41.º de 42 en la general, con un 26.º como mejor manga.", "Andrea and Gabriel (ESP 7) raced Round 1 of the 9th Portugal Grand Prix, 26–29 November, in a fleet of 42 Olympic-level crews. Entered as a U22 crew, they finished 41st of 42 overall, with a 26th as their best race."),
          [("Vilamoura Sailing", "https://vilamourasailing.sailti.com/en/default/races/race-resultsall?text=9PGPR1-en"), ("Yachts & Yachting", "https://www.yachtsandyachting.com/news/301941/9th-Portugal-Grand-Prix-overall")]),
@@ -686,7 +701,7 @@ def build(lang):
     # ---------- INICIO ----------
     r470 = next(r for r in RESULTS if r["id"] == "ce-470-2026")
     n3 = news_items(lang)[:3]
-    NEWS_HOME = "".join(f'<a class="card news-card" href="{url(lang, "actualidad/")}"><span class="eyebrow">{d}</span><h3>{e(ti)}</h3><p>{e(su)}</p><span class="more">{L(lang, "Leer más", "Read more")} →</span></a>' for d, ti, su, _ in n3)
+    NEWS_HOME = "".join(f'<a class="card news-card" href="{url(lang, "actualidad/")}">{news_photo(lang, d, False)}<span class="eyebrow">{d}</span><h3>{e(ti)}</h3><p>{e(su)}</p><span class="more">{L(lang, "Leer más", "Read more")} →</span></a>' for d, ti, su, _ in n3)
     picks = ["/assets/sailing-action.jpg", "/assets/snipe-mundial-2024-miami-2.jpg", "/assets/cruceros-antigua-craiova-2.jpg", "/assets/optimist-2581-2.jpg", "/assets/420-spinnaker.jpg"]
     gal = {g[1]: g for g in GALLERY}
     GAL_HOME = "".join(f'<a href="{url(lang, "galeria/")}"><img src="{p}" alt="{e(gal[p][2][lang])}" loading="lazy"><span>{e(gal[p][0].upper() if gal[p][0] != "otras" else L(lang, "Cruceros", "Keelboats"))}</span></a>' for p in picks)
@@ -824,7 +839,7 @@ def build(lang):
     # ---------- ACTUALIDAD ----------
     news = news_items(lang)
     news_html = "".join(
-        f'<article class="card"><span class="eyebrow">{d}</span><h3>{e(t)}</h3><p>{e(s)}</p><p class="small">{L(lang, "Fuentes", "Sources")}: ' +
+        f'<article class="card">{news_photo(lang, d)}<span class="eyebrow">{d}</span><h3>{e(t)}</h3><p>{e(s)}</p><p class="small">{L(lang, "Fuentes", "Sources")}: ' +
         " · ".join(f'<a href="{e(u)}" rel="noopener">{e(n)}</a>' for n, u in src) + '</p></article>'
         for d, t, s, src in news)
     out["actualidad/"] = page(lang, "actualidad/", NAV[lang][5],
