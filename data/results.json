@@ -1,5 +1,32 @@
 [
  {
+  "id": "f18-mujer-2024",
+  "who": "andrea",
+  "year": 2024,
+  "class": "F18",
+  "place": 2,
+  "title": {
+   "es": "Regata de la Mujer",
+   "en": "Women's Regatta"
+  },
+  "category": {
+   "es": "Plata como patrona del RCNA",
+   "en": "Silver as helm of the RCNA crew"
+  },
+  "note": {
+   "es": "Las Palmas de Gran Canaria, 14 jul 2024. Con Gabriela Gil y Marina Armas.",
+   "en": "Las Palmas de Gran Canaria, 14 Jul 2024. With Gabriela Gil and Marina Armas."
+  },
+  "source_name": "RFCV",
+  "source_url": "https://www.rfcvela.com/noticias/263/1/patricia-reino-isa-hernandez-y-carlota-sanchez-campeonas-de-la-regata-de-la-mujer-2024",
+  "loc": {
+   "es": "Las Palmas de Gran Canaria",
+   "en": "Las Palmas de Gran Canaria",
+   "lat": 28.135,
+   "lon": -15.42
+  }
+ },
+ {
   "id": "opti-fuerteventura-2018",
   "who": "andrea",
   "year": 2018,
@@ -93,6 +120,34 @@
    "en": "Calpe (Alicante, Spain)",
    "lat": 38.6389,
    "lon": 0.0726
+  }
+ },
+ {
+  "id": "latina-graciosa-2025",
+  "who": "gabriel",
+  "year": 2025,
+  "class": "Vela latina",
+  "place": 1,
+  "order": 0,
+  "title": {
+   "es": "V Encuentro de Vela Latina de La Graciosa · Trofeo Fundación Líneas Romero",
+   "en": "5th La Graciosa Lateen Sail Meeting · Fundación Líneas Romero Trophy"
+  },
+  "category": {
+   "es": "Victoria con El Romerito",
+   "en": "Win with El Romerito"
+  },
+  "note": {
+   "es": "La Graciosa, 30 nov 2025. 20 embarcaciones. David Martín a la caña.",
+   "en": "La Graciosa, 30 Nov 2025. 20 boats. David Martín at the helm."
+  },
+  "source_name": "Fuertevela",
+  "source_url": "https://www.fuertevela.com/noticia-espectacular-colofon-de-temporada-con-el-v-encuentro-de-vela-latina-trofeo-fundacion-lineas-romero",
+  "loc": {
+   "es": "La Graciosa",
+   "en": "La Graciosa",
+   "lat": 29.2286,
+   "lon": -13.503
   }
  },
  {
@@ -283,7 +338,37 @@
    "en": "Five races, one discard."
   },
   "source_name": "Snipe Class International",
-  "source_url": "https://snipe.org/regatta-reports/2023-regatta-reports/semana-olimpica-canaria-de-vela-3/"
+  "source_url": "https://snipe.org/regatta-reports/2023-regatta-reports/semana-olimpica-canaria-de-vela-3/",
+  "order": 1
+ },
+ {
+  "id": "420-worlds-2023",
+  "who": "juntos",
+  "year": 2023,
+  "class": "420",
+  "place": 37,
+  "order": 2,
+  "dossier": false,
+  "title": {
+   "es": "Mundial de 420",
+   "en": "420 World Championship"
+  },
+  "category": {
+   "es": "37.º mixto de 44 · 113.º de 130 en total",
+   "en": "37th of 44 mixed · 113th of 130 overall"
+  },
+  "note": {
+   "es": "Alicante, 21–29 jul 2023. Su primer mundial. 317 puntos netos; mejor manga, un 5.º en la fase final.",
+   "en": "Alicante, 21–29 Jul 2023. Their first Worlds. 317 net points; best race, a 5th in the final series."
+  },
+  "source_name": "420 Class",
+  "source_url": "https://2023worlds.420sailing.org/en/default/races/race-resultsall",
+  "loc": {
+   "es": "Alicante",
+   "en": "Alicante",
+   "lat": 38.335,
+   "lon": -0.47
+  }
  },
  {
   "id": "420-cto-canarias-2022",

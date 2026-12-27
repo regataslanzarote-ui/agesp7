@@ -6,7 +6,7 @@ import json, html, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-V = "20261227f"
+V = "20261228a"
 THEME_JS = (DIST / "theme.js").read_text(encoding="utf-8").strip()
 RESULTS = json.loads((ROOT / "data" / "results.json").read_text(encoding="utf-8"))
 e = html.escape
@@ -14,7 +14,7 @@ e = html.escape
 _cls = set()
 for _r in RESULTS:
     c = _r["class"].lower()
-    for k, v in [("optimist", "Optimist"), ("420", "420"), ("snipe", "Snipe"), ("470", "470"), ("match", "Match Race"), ("latina", "Vela latina"), ("crucer", "Cruceros")]:
+    for k, v in [("optimist", "Optimist"), ("420", "420"), ("snipe", "Snipe"), ("470", "470"), ("match", "Match Race"), ("latina", "Vela latina"), ("crucer", "Cruceros"), ("f18", "F18")]:
         if k in c: _cls.add(v)
 STATS = {"results": len(RESULTS), "classes": len(_cls),
          "worlds": sum(1 for r in RESULTS if r["who"] == "juntos" and "mundial" in r["title"]["es"].lower()),
@@ -402,21 +402,30 @@ def news_items(lang):
         ("04/11/2026", L(lang, "Subcampeones de España sub-24 en 470 Mixto", "Spanish U24 runners-up in the Mixed 470"),
          L(lang, "Andrea y Gabriel terminan 4.º en la general y 2.º sub-24 del Campeonato de España de 470 Mixto en Vilagarcía de Arousa, tras nueve mangas y 31 puntos.", "Andrea and Gabriel finish 4th overall and 2nd U24 at the Spanish Mixed 470 Championship in Vilagarcía de Arousa, after nine races and 31 points."),
          [("RCNA", "https://rcna.es/category/nautica/clase-470/"), ("RFEV", "https://rfev.es/konitzer/torrado-y-ruiz/korecka-campeones-de-espana-de-49er-y-470/"), ("RFGVela", "https://www.rfgvela.es/2026/11/las-inmejorables-condiciones-de-mar-y-viento-en-vilagarcia-de-arousa-rubrican-un-brillante-campeonato-de-espana-de-470-y-49er/"), ("Cadena SER", "https://cadenaser.com/canarias/2026/11/04/andrea-stinga-y-gabriel-gallego-subcampeones-en-el-campeonato-de-espana-470-mixto-ser-lanzarote/"), ("Lanzarote Deportes", "https://lanzarotedeportes.com/andrea-stinga-y-gabriel-gallego-subcampeones-en-el-campeonato-de-espana-470-mixto2026/"), ("Radio Marca Lanzarote (05/11)", "https://www.radiomarcalanzarote.com/mas-deportes/nuevo-podio-nacional-para-la-vela-lanzarotena")]),
+        ("17/10/2026", L(lang, "Gabriel, bronce en el Campeonato de España de Cruceros", "Gabriel takes bronze at the Spanish Keelboat Championship"),
+         L(lang, "Con Antigua Craiova, del RCNA, en Calpe.", "With RCNA's Antigua Craiova, in Calpe."),
+         [("La Voz de Lanzarote", "https://www.lavozdelanzarote.com/deportes/lanzarote-logra-bronce-en-campeonato-espana-cruceros_246744_102.html")]),
         ("17/07/2026", L(lang, "Mundial Juvenil de 470 en Gdynia (Polonia)", "470 Junior Worlds in Gdynia (Poland)"),
          L(lang, "Andrea y Gabriel (ESP 7) compitieron del 11 al 17 de julio en el Mundial Juvenil de 470, con 55 equipos de 18 países. Terminaron 47.º, con 200 puntos netos, en una experiencia que ellos mismos resumieron como un gran aprendizaje dentro y fuera del agua.", "Andrea and Gabriel (ESP 7) raced the 470 Junior World Championship from 11 to 17 July, with 55 teams from 18 nations. They finished 47th on 200 net points, an experience they described as a great learning curve on and off the water."),
          [("470 Class", "https://2026juniorworlds.470.org/en/default/races/race-resultsall"), ("Sail-World", "https://www.sail-world.com/news/298108/470-Junior-Worlds-2026-at-Gdynia-overall"), ("Instagram @ag_esp7", "https://www.instagram.com/p/DbC471tOGob/")]),
-        ("2026", L(lang, "Gabriel, bronce en el Campeonato de España de Cruceros", "Gabriel takes bronze at the Spanish Keelboat Championship"),
-         L(lang, "Con Antigua Craiova, del RCNA, en Calpe.", "With RCNA's Antigua Craiova, in Calpe."),
-         [("La Voz de Lanzarote", "https://www.lavozdelanzarote.com/deportes/lanzarote-logra-bronce-en-campeonato-espana-cruceros_246744_102.html")]),
+        ("30/11/2025", L(lang, "El Romerito gana en La Graciosa", "El Romerito wins in La Graciosa"),
+         L(lang, "Gabriel, en la tripulación de David Martín, gana el V Encuentro de Vela Latina - Trofeo Fundación Líneas Romero, con 20 embarcaciones de Lanzarote, Fuerteventura, Gran Canaria y La Graciosa.", "Gabriel, in David Martín's crew, wins the 5th Lateen Sail Meeting - Fundación Líneas Romero Trophy, with 20 boats from Lanzarote, Fuerteventura, Gran Canaria and La Graciosa."),
+         [("Fuertevela", "https://www.fuertevela.com/noticia-espectacular-colofon-de-temporada-con-el-v-encuentro-de-vela-latina-trofeo-fundacion-lineas-romero")]),
         ("08/11/2025", L(lang, "El Romerito, campeón de Canarias de vela latina", "El Romerito, Canary Islands lateen-sail champion"),
          L(lang, "Gabriel, en la tripulación de David Martín, gana el XXXIV Campeonato de Canarias de barquillos de 5 metros en Arrecife.", "Gabriel, in David Martín's crew, wins the 34th Canary Islands Championship for 5-metre lateen boats in Arrecife."),
          [("RTVC", "https://rtvc.es/romerito-campeon-camponato-canarias-barquillos-vela-latina-8-noviembre-2025/")]),
         ("17/06/2025", L(lang, "Campeones de España de Match Race", "Spanish Match Race champions"),
          L(lang, "Gabriel y su tripulación, primera tripulación española y 3.ª de la general internacional en Calpe.", "Gabriel and his crew, first Spanish crew and 3rd in the international standings in Calpe."),
          [("Cadena SER", "https://cadenaser.com/canarias/2025/06/17/alberto-morales-miguel-morales-y-gabriel-gallego-campeones-de-espana-de-match-race-ser-lanzarote/")]),
+        ("14/07/2024", L(lang, "Andrea, plata en la Regata de la Mujer", "Andrea takes silver at the Women's Regatta"),
+         L(lang, "Andrea, como patrona del equipo del RCNA con Gabriela Gil y Marina Armas, termina segunda en la bahía de Las Palmas de Gran Canaria, en barcos F18.", "Andrea, helming the RCNA crew with Gabriela Gil and Marina Armas, finishes second in the bay of Las Palmas de Gran Canaria, sailing F18 boats."),
+         [("RFCV", "https://www.rfcvela.com/noticias/263/1/patricia-reino-isa-hernandez-y-carlota-sanchez-campeonas-de-la-regata-de-la-mujer-2024")]),
         ("02/01/2024", L(lang, "Rumbo al Mundial juvenil de Snipe en Miami", "Heading to the Snipe Junior Worlds in Miami"),
          L(lang, "Andrea y Gabriel representan al RCNA en el Mundial juvenil de Snipe (Coconut Grove Sailing Club). Terminaron 24.º de 46 tripulaciones.", "Andrea and Gabriel represent RCNA at the Snipe Junior Worlds (Coconut Grove Sailing Club). They finished 24th of 46 crews."),
          [("RCNA", "https://rcna.es/junior-snipe-world-championship-2024/"), ("NETVela", "https://netvela.com.br/competicoes_sub_edicoes_results.php?ca=0517&idx=9015")]),
+        ("29/07/2023", L(lang, "Primer mundial juntos: 420 en Alicante", "First Worlds together: 420 in Alicante"),
+         L(lang, "Andrea y Gabriel debutan en un mundial en Alicante, en un campeonato con 277 tripulaciones de 22 países. En la categoría absoluta y mixta terminan 37.º de los 44 barcos mixtos y 113.º de 130 en total.", "Andrea and Gabriel sail their first World Championship in Alicante, at an event with 277 crews from 22 nations. In the open and mixed fleet they finish 37th of the 44 mixed boats and 113th of 130 overall."),
+         [("420 Class", "https://2023worlds.420sailing.org/en/default/races/race-resultsall"), ("RCNA", "https://rcna.es/420-world-championship-alicante-25-07-2023/")]),
     ]
 
 # ---------------- Calendario 2027 y kit de prensa ----------------
@@ -757,7 +766,7 @@ def build(lang):
 <section class="stats" aria-label="{L(lang, 'El equipo en cifras', 'The team in numbers')}"><div class="wrap">
  <a class="stat" href="{url(lang, 'palmares/')}"><strong>{STATS['results']}</strong><span>{L(lang, 'resultados documentados con fuente', 'results documented with sources')}</span></a>
  <a class="stat" href="{url(lang, 'trayectoria/')}"><strong>{STATS['classes']}</strong><span>{L(lang, 'clases navegadas, de Optimist a cruceros', 'classes sailed, from Optimist to keelboats')}</span></a>
- <a class="stat" href="{url(lang, 'palmares/')}"><strong>{STATS['worlds']}</strong><span>{L(lang, 'mundiales juveniles juntos (Snipe y 470)', 'junior worlds together (Snipe and 470)')}</span></a>
+ <a class="stat" href="{url(lang, 'palmares/')}"><strong>{STATS['worlds']}</strong><span>{L(lang, 'mundiales juntos (420, Snipe y 470)', 'world championships together (420, Snipe and 470)')}</span></a>
  <a class="stat" href="{url(lang, 'trayectoria/')}"><strong>{STATS['since']}</strong><span>{L(lang, 'primer resultado documentado', 'first documented result')}</span></a>
 </div></section>
 <section class="block" id="tripulacion"><div class="wrap">
@@ -815,8 +824,8 @@ def build(lang):
         ("2018", L(lang, "Andrea, campeona insular de Fuerteventura de Optimist.", "Andrea, Fuerteventura Island Optimist champion.")),
         ("2021", L(lang, "Juntos en 420: 2.º mixto sub-19 en la Copa de España (El Balís).", "Together in the 420: 2nd mixed U19 at the Spanish Cup (El Balís).")),
         ("2022", L(lang, "420: campeones de Canarias mixtos y 2.º mixto en la Copa de Canarias.", "420: Canary Islands mixed champions and 2nd mixed at the Canary Islands Cup.")),
-        ("2023", L(lang, "Paso al Snipe: 5.º en la Semana Olímpica Canaria de Vela.", "Move to the Snipe: 5th at the Canary Islands Olympic Sailing Week.")),
-        ("2024", L(lang, "Mundial juvenil de Snipe en Miami: 24.º de 46 tripulaciones.", "Snipe Junior Worlds in Miami: 24th of 46 crews.")),
+        ("2023", L(lang, "Primer mundial juntos, en 420 (Alicante). Paso al Snipe: 5.º en la Semana Olímpica Canaria de Vela.", "First Worlds together, in the 420 (Alicante). Move to the Snipe: 5th at the Canary Islands Olympic Sailing Week.")),
+        ("2024", L(lang, "Mundial juvenil de Snipe en Miami: 24.º de 46 tripulaciones. Andrea, plata en la Regata de la Mujer.", "Snipe Junior Worlds in Miami: 24th of 46 crews. Andrea, silver at the Women's Regatta.")),
         ("2025", L(lang, "Gabriel, campeón de España de Match Race y de Canarias de vela latina con otras tripulaciones.", "Gabriel, Spanish Match Race champion and Canary lateen-sail champion with other crews.")),
         ("2026", L(lang, "470 Mixto: Mundial Juvenil en Gdynia, subcampeones de España sub-24 y 4.º absoluto, y Portugal Grand Prix en Vilamoura. Gabriel, bronce en Cruceros.", "Mixed 470: Junior Worlds in Gdynia, Spanish U24 runners-up and 4th overall, and the Portugal Grand Prix in Vilamoura. Gabriel, bronze in keelboats.")),
     ]

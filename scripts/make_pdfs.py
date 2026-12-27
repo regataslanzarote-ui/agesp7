@@ -46,11 +46,11 @@ SP = [("ASailor", "asailor-logo.png", "https://www.facebook.com/asailor.word"),
 _cls = set()
 for _r in R:
     c_ = _r["class"].lower()
-    for k, v in [("optimist", "Optimist"), ("420", "420"), ("snipe", "Snipe"), ("470", "470"), ("match", "Match Race"), ("latina", "Vela latina"), ("crucer", "Cruceros")]:
+    for k, v in [("optimist", "Optimist"), ("420", "420"), ("snipe", "Snipe"), ("470", "470"), ("match", "Match Race"), ("latina", "Vela latina"), ("crucer", "Cruceros"), ("f18", "F18")]:
         if k in c_: _cls.add(v)
 STATS = [(str(len(R)), {"es": "resultados documentados", "en": "documented results"}),
          (str(len(_cls)), {"es": "clases navegadas", "en": "classes sailed"}),
-         (str(sum(1 for r in R if r["who"] == "juntos" and "mundial" in r["title"]["es"].lower())), {"es": "mundiales juveniles juntos", "en": "junior worlds together"}),
+         (str(sum(1 for r in R if r["who"] == "juntos" and "mundial" in r["title"]["es"].lower())), {"es": "mundiales juntos", "en": "world championships"}),
          (str(min(r["year"] for r in R if r["year"])), {"es": "primer resultado", "en": "first result"})]
 
 
